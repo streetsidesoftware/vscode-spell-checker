@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import {
@@ -15,17 +13,14 @@ import {
     setWorkspaceFolders,
 } from './log.js';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-const __filename = fileURLToPath(import.meta.url);
-
 describe('Validate Util Functions', () => {
     beforeEach(() => {
         logger.clearPendingEntries();
     });
 
     test('Logging', () => {
-        setWorkspaceFolders([__dirname, __dirname]);
-        log('log', __filename);
+        setWorkspaceFolders([import.meta.dirname, import.meta.dirname]);
+        log('log', import.meta.filename);
         logError('error');
         logDebug('debug');
         logInfo('info');
@@ -41,8 +36,8 @@ describe('Validate Util Functions', () => {
     });
 
     test('console logging', () => {
-        setWorkspaceFolders([__dirname, __dirname]);
-        consoleLog('log', __filename);
+        setWorkspaceFolders([import.meta.dirname, import.meta.dirname]);
+        consoleLog('log', import.meta.filename);
         consoleError('error');
         consoleDebug('debug');
         consoleInfo('info');

@@ -51,10 +51,14 @@ export default defineConfig(
         languageOptions: {
             parserOptions: {
                 // Set explicitly: with git worktrees, one ESLint process can load several configs and can't infer it.
-                // eslint-plugin-n wrongly reports import.meta.dirname as experimental for our Node version.
-                // eslint-disable-next-line n/no-unsupported-features/node-builtins
                 tsconfigRootDir: import.meta.dirname,
             },
+        },
+    },
+    {
+        rules: {
+            // Stable in every Node version we support. The plugin flags them only because `engines` includes Node 23.
+            'n/no-unsupported-features/node-builtins': ['error', { ignores: ['import.meta.dirname', 'import.meta.filename'] }],
         },
     },
     {

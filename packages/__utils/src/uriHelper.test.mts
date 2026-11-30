@@ -1,11 +1,9 @@
 import * as path from 'path';
-import { fileURLToPath, pathToFileURL } from 'url';
+import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 import { URI as Uri, Utils as UriUtils } from 'vscode-uri';
 
 import { cleanUri, relativeTo, relativeToFile, toFileUri, toUri, uriToName } from './uriHelper.js';
-
-const __filename = fileURLToPath(import.meta.url);
 
 const uri = Uri.parse(import.meta.url);
 
@@ -28,7 +26,7 @@ describe('Validate uriHelper', () => {
         ${uri}                                           | ${uri}
         ${'http://www.streetsidesoftware.nl'}            | ${'http://www.streetsidesoftware.nl/'}
         ${Uri.parse('http://www.streetsidesoftware.nl')} | ${'http://www.streetsidesoftware.nl/'}
-        ${__filename}                                    | ${Uri.parse(import.meta.url)}
+        ${import.meta.filename}                          | ${Uri.parse(import.meta.url)}
         ${path.resolve('/file.js')}                      | ${Uri.file(path.resolve('/file.js'))}
     `('toFileUri $uri', ({ uri, expected }) => {
         expect(toFileUri(uri).toString()).toBe(expected.toString());

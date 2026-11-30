@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { loadConfig } from 'cspell-lib';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -7,9 +5,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 
 import { ConfigWatcher } from './configWatcher.mjs';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-
-const folderDir = path.resolve(__dirname, '../..');
+const folderDir = path.resolve(import.meta.dirname, '../..');
 const sampleFilesDir = path.resolve(folderDir, 'sampleSourceFiles');
 const tempDir = path.resolve(folderDir, 'temp');
 

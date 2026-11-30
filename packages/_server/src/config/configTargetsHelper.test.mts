@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { mustBeDefined } from '@internal/common-utils/util';
 import { searchForConfig } from 'cspell-lib';
 import * as Path from 'path';
@@ -11,8 +9,6 @@ import { __testing__, calculateConfigTargets } from './configTargetsHelper.mjs';
 import type { DictionaryDef } from './cspellConfig/CustomDictionary.mjs';
 import type { CSpellUserAndExtensionSettings } from './cspellConfig/index.mjs';
 import { extractCSpellFileConfigurations, extractTargetDictionaries } from './documentSettings.mjs';
-
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 const { workspaceConfigToTargets, cspellToTargets, dictionariesToTargets, sortTargets } = __testing__;
 
@@ -133,7 +129,7 @@ describe('Validate configTargetsHelper', () => {
     });
 
     test('cspellToTargets', async () => {
-        const cfg = mustBeDefined(await searchForConfig(__dirname));
+        const cfg = mustBeDefined(await searchForConfig(import.meta.dirname));
         const sources = extractCSpellFileConfigurations(cfg);
         const r = cspellToTargets({ cspell: true }, sources);
         expect(r).toEqual([
@@ -156,16 +152,16 @@ describe('Validate configTargetsHelper', () => {
     });
 
     test('dictionariesToTargets', async () => {
-        const cfg = mustBeDefined(await searchForConfig(__dirname));
+        const cfg = mustBeDefined(await searchForConfig(import.meta.dirname));
         const dictionaries = extractTargetDictionaries(cfg).concat([
             {
                 name: 'local-words',
-                path: Path.join(__dirname, 'local-words.txt'),
+                path: Path.join(import.meta.dirname, 'local-words.txt'),
                 addWords: true,
             },
             {
                 name: 'user-words',
-                path: Path.join(__dirname, 'user-words.txt'),
+                path: Path.join(import.meta.dirname, 'user-words.txt'),
                 addWords: true,
                 scope: 'user',
             },
@@ -204,7 +200,7 @@ describe('Validate configTargetsHelper', () => {
             },
             ignoreWords: {},
         };
-        const cfg = mustBeDefined(await searchForConfig(__dirname));
+        const cfg = mustBeDefined(await searchForConfig(import.meta.dirname));
         const allowWordsToBeAddTo: CSpellUserAndExtensionSettings['allowWordsToBeAddTo'] = {
             cspell: true,
             user: true,
@@ -262,7 +258,7 @@ describe('Validate configTargetsHelper', () => {
             },
             ignoreWords: {},
         };
-        const cfg = mustBeDefined(await searchForConfig(__dirname));
+        const cfg = mustBeDefined(await searchForConfig(import.meta.dirname));
         const defs: DictionaryDef[] = [cd('custom-words', 'path/to/custom-words.txt', false)];
         const dictionaries: string[] = (cfg.dictionaries || []).concat('custom-words');
         const allowWordsToBeAddTo: CSpellUserAndExtensionSettings['allowWordsToBeAddTo'] = {

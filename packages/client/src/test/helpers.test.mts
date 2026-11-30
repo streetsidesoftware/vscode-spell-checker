@@ -5,8 +5,6 @@ import { describe, expect, test, vi } from 'vitest';
 import type { StackItem } from './helpers.mjs';
 import { getCallStack, getPathToTemp, mustBeDefined, parseStackTrace } from './helpers.mjs';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-
 const __filename = fileURLToPath(import.meta.url);
 
 vi.mock('vscode');
@@ -25,7 +23,7 @@ describe('Validate Helpers', () => {
 
     test('getPathToTemp', () => {
         expect(getPathToTemp('my-file.txt').toString()).toMatch(path.basename(__filename));
-        expect(getPathToTemp('my-file.txt', path.join(__dirname, 'some-file')).toString()).toMatch('some-file');
+        expect(getPathToTemp('my-file.txt', path.join(import.meta.dirname, 'some-file')).toString()).toMatch('some-file');
     });
 
     test.each(sampleStackTraceTests())('parseStackTrace %s', (stackTrace, expected) => {

@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import { createMockWorkspaceConfiguration } from 'jest-mock-vscode';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { WorkspaceFolder } from 'vscode';
@@ -9,8 +7,6 @@ import { getPathToTemp } from '../test/helpers.mjs';
 import { __testing__, createCSpellConfigRepository, createVSCodeConfigRepository } from './configRepository.mjs';
 import { addWordsFn } from './configUpdaters.mjs';
 import { MemoryConfigFileReaderWriter, MemoryConfigVSReaderWriter } from './test/memoryReaderWriter.mjs';
-
-const __filename = fileURLToPath(import.meta.url);
 
 vi.mock('vscode');
 vi.mock('vscode-languageclient/node');
@@ -138,14 +134,14 @@ describe('configRepository', () => {
     });
 
     test.each`
-        u                      | expected
-        ${'hello'}             | ${false}
-        ${5}                   | ${false}
-        ${undefined}           | ${false}
-        ${{}}                  | ${false}
-        ${[]}                  | ${false}
-        ${{ uri }}             | ${true}
-        ${{ uri: __filename }} | ${false}
+        u                                | expected
+        ${'hello'}                       | ${false}
+        ${5}                             | ${false}
+        ${undefined}                     | ${false}
+        ${{}}                            | ${false}
+        ${[]}                            | ${false}
+        ${{ uri }}                       | ${true}
+        ${{ uri: import.meta.filename }} | ${false}
     `('hasUri $u', ({ u, expected }) => {
         expect(hasUri(u)).toBe(expected);
     });
@@ -162,7 +158,7 @@ describe('configRepository', () => {
         ${{ uri, name: '', index: '0' }}   | ${false}
         ${{ uri, name: {}, index: 0 }}     | ${false}
         ${{ uri: {}, name: '', index: 0 }} | ${false}
-        ${{ uri: __filename }}             | ${false}
+        ${{ uri: import.meta.filename }}   | ${false}
     `('isWorkspaceFolder $u', ({ u, expected }) => {
         expect(isWorkspaceFolder(u)).toBe(expected);
     });

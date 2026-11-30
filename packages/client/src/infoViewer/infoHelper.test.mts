@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url';
-
 import type { CSpellSettings } from '@cspell/cspell-types';
 import * as cspell from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
@@ -7,8 +5,6 @@ import {} from 'vscode';
 
 import { isDefined } from '../util/index.mjs';
 import { __testing__ } from './infoHelper.mjs';
-
-const __filename = fileURLToPath(import.meta.url);
 
 vi.mock('vscode');
 vi.mock('vscode-languageclient/node');
@@ -131,7 +127,7 @@ let sampleSettings: CSpellSettings | undefined;
 
 async function sampleCSpellSettings() {
     if (sampleSettings) return sampleSettings;
-    const localCfg = await cspell.searchForConfig(__filename);
+    const localCfg = await cspell.searchForConfig(import.meta.filename);
     const defaultSettings = await cspell.getDefaultSettings();
     sampleSettings = cspell.mergeSettings(defaultSettings, /*cspell.getGlobalSettings(),*/ ...[localCfg].filter(isDefined));
     return sampleSettings;

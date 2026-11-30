@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import nodeModule from 'node:module';
 import { tmpdir } from 'node:os';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { pathToFileURL } from 'node:url';
 
 import type { Pattern } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
@@ -27,8 +27,6 @@ import {
 import { isFileTypeEnabled } from './extractEnabledFileTypes.mjs';
 import { getConfiguration, getWorkspaceFolders } from './vscode.config.mjs';
 
-const __dirname = fileURLToPath(new URL('.', import.meta.url));
-
 const { toEqualCaseInsensitive: expectToEqualCaseInsensitive } = extendExpect(expect);
 
 const oc = (...params: Parameters<typeof expect.objectContaining>) => expect.objectContaining(...params);
@@ -46,7 +44,7 @@ const mockFindPackageJSON = vi.mocked(nodeModule.findPackageJSON);
 
 const mockGetWorkspaceFolders = vi.mocked(getWorkspaceFolders);
 const mockGetConfiguration = vi.mocked(getConfiguration);
-const pathWorkspaceServer = Path.resolve(Path.join(__dirname, '..', '..'));
+const pathWorkspaceServer = Path.resolve(Path.join(import.meta.dirname, '..', '..'));
 const pathWorkspaceRoot = Path.resolve(Path.join(pathWorkspaceServer, '..', '..'));
 const pathWorkspaceClient = Path.resolve(Path.join(pathWorkspaceServer, '..', 'client'));
 const pathSampleSourceFiles = Path.join(pathWorkspaceServer, 'sampleSourceFiles');
@@ -404,11 +402,11 @@ describe('Validate DocumentSettings', () => {
     });
 
     test.each`
-        filename                                   | expected
-        ${sampleFiles.sampleNodePackage}           | ${true}
-        ${Path.join(__dirname, 'temp/my_file.js')} | ${true}
-        ${sampleFiles.sampleClientEsLint}          | ${false}
-        ${sampleFiles.sampleServerPackageLock}     | ${false}
+        filename                                             | expected
+        ${sampleFiles.sampleNodePackage}                     | ${true}
+        ${Path.join(import.meta.dirname, 'temp/my_file.js')} | ${true}
+        ${sampleFiles.sampleClientEsLint}                    | ${false}
+        ${sampleFiles.sampleServerPackageLock}               | ${false}
     `('isGitIgnored $filename', async ({ filename, expected }: IsExcludeByTest) => {
         const mockFolders: WorkspaceFolder[] = [workspaceFolderRoot, workspaceFolderClient, workspaceFolderServer];
         mockGetWorkspaceFolders.mockReturnValue(Promise.resolve(mockFolders));
