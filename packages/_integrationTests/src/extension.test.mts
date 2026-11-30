@@ -1,10 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import { createRequire } from 'node:module';
-
 import { expect } from 'chai';
 import type { Stream } from 'kefir';
 import { stream } from 'kefir';
-import type { Diagnostic, languages as vscodeLanguages, Position, Uri, window as vscodeWindow } from 'vscode';
+import type { Diagnostic, Uri } from 'vscode';
+import * as vscode from 'vscode';
 
 import type { CSpellClient, ExtensionApi, OnSpellCheckDocumentStep } from './ExtensionApi.mjs';
 import {
@@ -21,20 +20,6 @@ import {
     sampleWorkspaceUri,
     sleep,
 } from './helper.mjs';
-
-type VscodeLanguages = typeof vscodeLanguages;
-type VscodeWindow = typeof vscodeWindow;
-
-interface Vscode {
-    languages: VscodeLanguages;
-    window: VscodeWindow;
-    Position: typeof Position;
-    Uri: typeof Uri;
-}
-
-const require = createRequire(import.meta.url);
-
-const vscode = require('vscode') as Vscode;
 
 type Api = {
     [K in keyof ExtensionApi]: K;

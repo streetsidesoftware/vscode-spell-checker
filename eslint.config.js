@@ -33,7 +33,6 @@ export default defineConfig(
             '**/fixtures/**/*.js',
             '**/node_modules/**',
             '**/out/**',
-            '**/scripts/ts-json-schema-generator.cjs',
             '**/temp/**',
             'design_handoff*',
             'graphify-out',
@@ -52,10 +51,14 @@ export default defineConfig(
         languageOptions: {
             parserOptions: {
                 // Set explicitly: with git worktrees, one ESLint process can load several configs and can't infer it.
-                // eslint-plugin-n wrongly reports import.meta.dirname as experimental for our Node version.
-                // eslint-disable-next-line n/no-unsupported-features/node-builtins
                 tsconfigRootDir: import.meta.dirname,
             },
+        },
+    },
+    {
+        rules: {
+            // Stable on Node 22.16+ and 24+. The plugin flags them only because `engines` also matches Node 23.
+            'n/no-unsupported-features/node-builtins': ['error', { ignores: ['import.meta.dirname', 'import.meta.filename'] }],
         },
     },
     {
@@ -127,7 +130,7 @@ export default defineConfig(
         },
     },
     {
-        files: ['**/jest.config.*', '**/__mocks__/**'],
+        files: ['**/__mocks__/**'],
         rules: {
             'n/no-extraneous-require': 'off',
             'no-undef': 'off',

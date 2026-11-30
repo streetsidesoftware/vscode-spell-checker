@@ -134,14 +134,14 @@ describe('configRepository', () => {
     });
 
     test.each`
-        u                      | expected
-        ${'hello'}             | ${false}
-        ${5}                   | ${false}
-        ${undefined}           | ${false}
-        ${{}}                  | ${false}
-        ${[]}                  | ${false}
-        ${{ uri }}             | ${true}
-        ${{ uri: __filename }} | ${false}
+        u                                | expected
+        ${'hello'}                       | ${false}
+        ${5}                             | ${false}
+        ${undefined}                     | ${false}
+        ${{}}                            | ${false}
+        ${[]}                            | ${false}
+        ${{ uri }}                       | ${true}
+        ${{ uri: import.meta.filename }} | ${false}
     `('hasUri $u', ({ u, expected }) => {
         expect(hasUri(u)).toBe(expected);
     });
@@ -158,7 +158,7 @@ describe('configRepository', () => {
         ${{ uri, name: '', index: '0' }}   | ${false}
         ${{ uri, name: {}, index: 0 }}     | ${false}
         ${{ uri: {}, name: '', index: 0 }} | ${false}
-        ${{ uri: __filename }}             | ${false}
+        ${{ uri: import.meta.filename }}   | ${false}
     `('isWorkspaceFolder $u', ({ u, expected }) => {
         expect(isWorkspaceFolder(u)).toBe(expected);
     });

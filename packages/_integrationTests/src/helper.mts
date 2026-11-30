@@ -1,24 +1,20 @@
 import assert from 'node:assert';
-import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type * as ModuleVSCode from 'vscode';
 import type { Extension, TextDocument, TextEditor, Uri } from 'vscode';
+import * as vscode from 'vscode';
 
 import type { ExtensionApi } from './ExtensionApi.mjs';
 import { chalk, log } from './logger.mjs';
 
 export { log } from './logger.mjs';
 
-const require = createRequire(import.meta.url);
-
 const __dirname = fileURLToPath(new URL('./', import.meta.url));
 
-const extensionPackage = require('../../../package.json');
+const extensionPackage = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8'));
 const fixturesPath = path.resolve(__dirname, '../testFixtures');
-
-const vscode = require('vscode') as typeof ModuleVSCode;
 
 export interface DocumentContext {
     doc: TextDocument;

@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import type { IsTextLikelyMinifiedOptions } from './analysis.mjs';
 import { hydrateReason, isTextLikelyMinified, ReasonAverageWordsSize, ReasonLineLength, ReasonMaxWordsSize } from './analysis.mjs';
 
-const sampleWebpack = FS.readFileSync(Path.join(__dirname, '../../dist/main.js'), 'utf8').replace(/\n/g, ' ');
+const sampleWebpack = FS.readFileSync(Path.join(import.meta.dirname, '../../dist/main.js'), 'utf8').replace(/\n/g, ' ');
 
 const defaultOptions: IsTextLikelyMinifiedOptions = {
     blockCheckingWhenLineLengthGreaterThan: 1000,

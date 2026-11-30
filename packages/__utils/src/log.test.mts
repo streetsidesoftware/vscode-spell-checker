@@ -19,8 +19,8 @@ describe('Validate Util Functions', () => {
     });
 
     test('Logging', () => {
-        setWorkspaceFolders([__dirname, __dirname]);
-        log('log', __filename);
+        setWorkspaceFolders([import.meta.dirname, import.meta.dirname]);
+        log('log', import.meta.filename);
         logError('error');
         logDebug('debug');
         logInfo('info');
@@ -36,8 +36,8 @@ describe('Validate Util Functions', () => {
     });
 
     test('console logging', () => {
-        setWorkspaceFolders([__dirname, __dirname]);
-        consoleLog('log', __filename);
+        setWorkspaceFolders([import.meta.dirname, import.meta.dirname]);
+        consoleLog('log', import.meta.filename);
         consoleError('error');
         consoleDebug('debug');
         consoleInfo('info');

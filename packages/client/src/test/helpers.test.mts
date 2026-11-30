@@ -23,7 +23,7 @@ describe('Validate Helpers', () => {
 
     test('getPathToTemp', () => {
         expect(getPathToTemp('my-file.txt').toString()).toMatch(path.basename(__filename));
-        expect(getPathToTemp('my-file.txt', path.join(__dirname, 'some-file')).toString()).toMatch('some-file');
+        expect(getPathToTemp('my-file.txt', path.join(import.meta.dirname, 'some-file')).toString()).toMatch('some-file');
     });
 
     test.each(sampleStackTraceTests())('parseStackTrace %s', (stackTrace, expected) => {
