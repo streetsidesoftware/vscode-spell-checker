@@ -49,7 +49,7 @@
     "utils-logger": "file:../utils-logger",
     "vscode-languageserver-textdocument": "^1.0.16",
     "vscode-languageserver-types": "^3.18.6",
-    "vscode-languageserver": "^10.1.2",
+    "vscode-languageserver": "^11.0.2",
     "vscode-uri": "^3.2.0"
   },
   "dependencies": {
