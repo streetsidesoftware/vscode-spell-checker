@@ -89,7 +89,7 @@ export class CSpellClient implements Disposable {
      */
     constructor(context: ExtensionContext, languageIds: string[]) {
         // The server is implemented in node
-        const module = context.asAbsolutePath('packages/_server/dist/main.cjs');
+        const module = context.asAbsolutePath('packages/_server/dist/main.js');
 
         const settings: Settings.CSpellSettings = {
             enabledLanguageIds: Settings.getScopedSettingFromVSConfig(ConfigFields.enabledLanguageIds, Settings.Scopes.Workspace),
