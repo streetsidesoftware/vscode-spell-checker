@@ -10,16 +10,14 @@
     "url": "https://github.com/streetsidesoftware/vscode-spell-checker"
   },
   "type": "module",
-  "main": "dist/main.cjs",
-  "typings": "dist/main.d.cts",
+  "main": "dist/main.js",
+  "typings": "dist/main.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/main.js",
-      "require": "./dist/main.cjs"
+      "import": "./dist/main.js"
     },
     "./api": {
-      "import": "./dist/api.js",
-      "require": "./dist/api.cjs"
+      "import": "./dist/api.js"
     }
   },
   "devDependencies": {

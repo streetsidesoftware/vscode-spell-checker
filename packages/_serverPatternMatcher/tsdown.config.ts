@@ -5,7 +5,7 @@ export default defineConfig([
         // This is the non-bundled version used for the API to the client.
         entry: ['src/main.mts', 'src/api.ts'],
         outDir: 'dist',
-        format: ['esm', 'cjs'],
+        format: ['esm'],
         dts: true,
         sourcemap: true,
         clean: true,
