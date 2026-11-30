@@ -3,7 +3,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { VfsStat } from 'cspell-io';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
@@ -78,10 +78,10 @@ describe('vfs', () => {
 
         beforeAll(async () => {
             await mkdir(packageTempDir, { recursive: true });
-            tempDir = await mkdtemp(path.join(packageTempDir.pathname, 'vfs-git-folder-'));
+            tempDir = await mkdtemp(path.join(fileURLToPath(packageTempDir), 'vfs-git-folder-'));
             repo = pathToFileURL(tempDir + '/repo/');
-            await createRepoWithWorktree(repo.pathname, '.claude/worktrees/wt');
-            await addWorktree(repo.pathname, '.claude/worktrees/wt/.claude/worktrees/inner');
+            await createRepoWithWorktree(fileURLToPath(repo), '.claude/worktrees/wt');
+            await addWorktree(fileURLToPath(repo), '.claude/worktrees/wt/.claude/worktrees/inner');
             await mkdir(new URL('packages/client/', repo), { recursive: true });
         });
 

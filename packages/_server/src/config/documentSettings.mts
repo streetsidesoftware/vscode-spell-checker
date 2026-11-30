@@ -56,7 +56,17 @@ import {
 } from './extractEnabledFileTypes.mjs';
 import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
 import { createIgnorePathPresetsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
-import { filterUrl, toDirURL, toPathURL, tryJoinURL, tryToPathURL, uriToGlobPath, uriToGlobRoot, urlToFilepath } from './urlUtil.mjs';
+import {
+    filterUrl,
+    normalizeWindowsUrl,
+    toDirURL,
+    toPathURL,
+    tryJoinURL,
+    tryToPathURL,
+    uriToGlobPath,
+    uriToGlobRoot,
+    urlToFilepath,
+} from './urlUtil.mjs';
 import type { TextDocumentUri } from './vscode.config.mjs';
 import { getConfiguration, getWorkspaceFolders } from './vscode.config.mjs';
 import { createWorkspaceNamesResolver, resolveSettings } from './WorkspacePathResolver.mjs';
@@ -570,7 +580,13 @@ export class DocumentSettings {
     async findGitFolders(): Promise<URL[]> {
         const folders = (await this.folders).filter((folder) => canCheckAgainstGlob(Uri.parse(folder.uri)));
         const gitFolders = await Promise.all(folders.map((folder) => findGitFolder(toDirURL(folder.uri))));
-        const byHref = new Map(gitFolders.filter(isDefined).map((url) => [url.href, url]));
+        // On Windows, a folder from VS Code and a path read from git spell the drive differently.
+        const byHref = new Map(
+            gitFolders
+                .filter(isDefined)
+                .map((url) => normalizeWindowsUrl(url))
+                .map((url) => [url.href, url]),
+        );
         return [...byHref.values()];
     }
 

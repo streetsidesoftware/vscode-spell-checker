@@ -24,6 +24,7 @@ import {
     isUriBlockedBySettings,
 } from './documentSettings.mjs';
 import { isFileTypeEnabled } from './extractEnabledFileTypes.mjs';
+import { normalizeWindowsUrl } from './urlUtil.mjs';
 import { getConfiguration, getWorkspaceFolders } from './vscode.config.mjs';
 
 const { toEqualCaseInsensitive: expectToEqualCaseInsensitive } = extendExpect(expect);
@@ -481,7 +482,8 @@ describe('Validate DocumentSettings', () => {
             );
             const docSettings = newDocumentSettings();
             const gitFolders = await docSettings.findGitFolders();
-            expect(gitFolders.map((url) => url.href)).toEqual([Uri.file(Path.join(repo, '.git/')).toString()]);
+            const expected = normalizeWindowsUrl(new URL(Uri.file(Path.join(repo, '.git/')).toString()));
+            expect(gitFolders.map((url) => url.href)).toEqual([expected.href]);
         });
     });
 
