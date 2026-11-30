@@ -24,8 +24,7 @@
   "license": "MIT",
   "dependencies": {
     "json-rpc-api": "file:../json-rpc-api",
-    "utils-disposables": "file:../utils-disposables",
-    "utils-logger": "file:../utils-logger"
+    "utils-disposables": "file:../utils-disposables"
   },
   "engines": {
     "node": ">=22.20.0"

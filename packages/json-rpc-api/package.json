@@ -26,9 +26,7 @@
   "author": "Street Side Software",
   "license": "MIT",
   "dependencies": {
-    "utils-disposables": "file:../utils-disposables",
-    "utils-logger": "file:../utils-logger",
-    "vscode-jsonrpc": "^10.0.2"
+    "utils-disposables": "file:../utils-disposables"
   },
   "files": [
     "dist",
@@ -40,8 +38,5 @@
   ],
   "engines": {
     "node": ">=22.20.0"
-  },
-  "devDependencies": {
-    "@types/vscode": "^1.146.0"
   }
 }
