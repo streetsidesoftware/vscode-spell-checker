@@ -5248,6 +5248,9 @@
     "regexp-worker": "^5.0.4"
   },
   "overrides": {
+    "@docusaurus/core": {
+      "tinypool": "^2.1.2"
+    },
     "mocha@11.8.0": {
       "diff": "8.0.3"
     },
