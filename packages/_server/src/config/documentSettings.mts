@@ -55,7 +55,7 @@ import {
     isSchemeEnabled,
 } from './extractEnabledFileTypes.mjs';
 import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { createIgnorePathPresetsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
+import { createIgnorePathPresetsMatcher, createNestedWorktreeMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
 import {
     filterUrl,
     normalizeWindowsUrl,
@@ -148,6 +148,9 @@ export class DocumentSettings {
     private readonly fetchVSCodeConfiguration = this.createCache((uri?: string) => this._fetchVSCodeConfiguration(uri));
     private readonly fetchRepoRootForDir = this.createCache((dir: Uri) => findRepoRoot(dir));
     private readonly fetchIgnorePathPresetGlobs = this.createCache((rootUri: string) => loadIgnorePathPresetGlobs(rootUri));
+    private readonly fetchNestedWorktreeMatcher = this.createCache(async (rootUri: string) =>
+        createNestedWorktreeMatcher(rootUri, await this.fetchIgnorePathPresetGlobs(rootUri)),
+    );
     private readonly pendingUrisToRelease: Map<string, NodeJS.Timeout> = new Map();
     public readonly fetchWorkspaceConfiguration = this.createCache((docUri: DocumentUri) => this._fetchWorkspaceConfiguration(docUri));
     private readonly _folders = this.createLazy(() => this.fetchFolders());
@@ -571,6 +574,19 @@ export class DocumentSettings {
         const folder = (docUri && (await this.findMatchingFolder(docUri))) || folders[0] || this.rootSchemaAndDomainFolderForUri(docUri);
         const resolver = createWorkspaceNamesResolver(folder, folders, settings.workspaceRootPath);
         return resolveSettings(settings, resolver);
+    }
+
+    /**
+     * Check if a document is inside a git worktree nested in its workspace folder.
+     * It does not depend on the settings, so it is cheap to ask before computing them.
+     */
+    async isInNestedWorktree(uri: string): Promise<boolean> {
+        const docUri = Uri.parse(uri);
+        if (!canCheckAgainstGlob(docUri)) return false;
+        const [folder] = await this.matchingFoldersForUri(uri);
+        if (!folder || !canCheckAgainstGlob(Uri.parse(folder.uri))) return false;
+        const isNested = await this.fetchNestedWorktreeMatcher(folder.uri);
+        return isNested(docUri);
     }
 
     /**

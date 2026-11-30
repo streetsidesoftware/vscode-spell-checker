@@ -6,7 +6,7 @@ import * as CSpell from 'cspell-lib';
 import { extractImportErrors, getDefaultSettings, refreshDictionaryCache } from 'cspell-lib';
 import type { Subscription } from 'rxjs';
 import { interval, ReplaySubject } from 'rxjs';
-import { debounceTime, filter, mergeMap, take, tap, throttle, throttleTime } from 'rxjs/operators';
+import { concatMap, debounceTime, filter, mergeMap, take, tap, throttle, throttleTime } from 'rxjs/operators';
 import type { DisposableLike } from 'utils-disposables';
 import { createDisposableList } from 'utils-disposables';
 import { LogLevelMasks } from 'utils-logger';
@@ -254,6 +254,8 @@ export function run(): void {
                     validationRequestStream
                         .pipe(
                             filter((doc) => uri === doc.uri),
+                            concatMap(skipNestedWorktreeDocument),
+                            filter((doc) => doc !== undefined),
                             tap((doc) => progressNotifier.emitSpellCheckDocumentStep(doc, 'start')),
                             tap((doc) => log(`Request Validate: v${doc.version}`, doc.uri)),
                         )
@@ -399,6 +401,21 @@ export function run(): void {
 
     async function watchWorktrees() {
         await worktreeWatcher.watch(await documentSettings.findGitFolders());
+    }
+
+    /**
+     * Files in nested worktrees get no work at all: no settings, no validation, no notifications.
+     * @returns the document, or undefined when it is skipped.
+     */
+    async function skipNestedWorktreeDocument(doc: TextDocument): Promise<TextDocument | undefined> {
+        try {
+            if (!(await documentSettings.isInNestedWorktree(doc.uri))) return doc;
+        } catch (e) {
+            logError(`Unable to check for a nested worktree: ${e}`, doc.uri);
+            return doc;
+        }
+        log('Nested worktree, skipping:', doc.uri);
+        return undefined;
     }
 
     function getActiveSettings(doc: TextDocumentUri | undefined) {

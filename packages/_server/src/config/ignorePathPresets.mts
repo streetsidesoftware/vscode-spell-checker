@@ -34,6 +34,20 @@ export function loadIgnorePathPresetGlobs(rootUri: string): Promise<GlobDef[]> {
 }
 
 /**
+ * Create a check for files inside the folder's nested worktrees, whatever the settings enable.
+ *
+ * @param rootUri - the folder the presets apply to.
+ * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
+ */
+export function createNestedWorktreeMatcher(rootUri: string, presetGlobs: GlobDef[]): (uri: Uri) => boolean {
+    const root = toDirURL(uriToUrl(rootUri));
+    const globs = presetGlobs.filter((glob) => glob.source === nestedWorktreesPresetName);
+    if (!globs.length) return () => false;
+    const matcher = new GlobMatcher(globs, root.href);
+    return (uri) => matcher.match(uriToGlobPath(uri));
+}
+
+/**
  * Create a matcher for the enabled `ignorePathPresets`.
  *
  * @param settings - the settings with `ignorePathPresets`.
