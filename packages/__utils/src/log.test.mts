@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import {
@@ -12,6 +14,9 @@ import {
     logInfo,
     setWorkspaceFolders,
 } from './log.js';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
 
 describe('Validate Util Functions', () => {
     beforeEach(() => {

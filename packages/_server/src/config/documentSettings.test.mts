@@ -2,6 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import nodeModule from 'node:module';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import type { Pattern } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
@@ -26,6 +27,8 @@ import {
 } from './documentSettings.mjs';
 import { isFileTypeEnabled } from './extractEnabledFileTypes.mjs';
 import { getConfiguration, getWorkspaceFolders } from './vscode.config.mjs';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 const { toEqualCaseInsensitive: expectToEqualCaseInsensitive } = extendExpect(expect);
 

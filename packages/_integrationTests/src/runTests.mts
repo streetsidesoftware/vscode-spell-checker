@@ -21,7 +21,7 @@ async function run(version: undefined | 'stable' | 'insiders' | string, extensio
 
     // The path to the extension test runner script
     // Passed to --extensionTestsPath
-    const extensionTestsPath = path.resolve(__dirname, './index.cjs');
+    const extensionTestsPath = path.resolve(__dirname, './runner.mjs');
 
     const fileToOpen = path.relative(process.cwd(), fixtureFolder);
     const launchArgs: string[] = [

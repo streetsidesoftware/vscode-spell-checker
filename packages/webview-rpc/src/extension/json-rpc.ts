@@ -1,5 +1,4 @@
 import type { Webview } from 'vscode';
-
 import {
     AbstractMessageReader,
     AbstractMessageWriter,
@@ -9,7 +8,7 @@ import {
     type Message,
     type MessageConnection,
     type MessageWriter,
-} from '../vscode-jsonrpc/node.cjs';
+} from 'vscode-jsonrpc/node';
 
 export type { MessageConnection } from 'json-rpc-api';
 

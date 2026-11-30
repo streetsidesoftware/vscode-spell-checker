@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { mustBeDefined } from '@internal/common-utils/util';
 import { searchForConfig } from 'cspell-lib';
 import * as Path from 'path';
@@ -9,6 +11,8 @@ import { __testing__, calculateConfigTargets } from './configTargetsHelper.mjs';
 import type { DictionaryDef } from './cspellConfig/CustomDictionary.mjs';
 import type { CSpellUserAndExtensionSettings } from './cspellConfig/index.mjs';
 import { extractCSpellFileConfigurations, extractTargetDictionaries } from './documentSettings.mjs';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 const { workspaceConfigToTargets, cspellToTargets, dictionariesToTargets, sortTargets } = __testing__;
 

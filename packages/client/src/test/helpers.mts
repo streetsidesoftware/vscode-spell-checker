@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import { mustBeDefined } from '@internal/common-utils/util';
 import * as fs from 'fs/promises';
 import * as path from 'path';
@@ -6,6 +8,8 @@ import { Uri } from 'vscode';
 
 import { isDefined } from '../util/index.mjs';
 import type { PackageJson } from '../vscode/packageJson.js';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 export { isDefined } from '../util/index.mjs';
 export { mustBeDefined } from '@internal/common-utils/util';

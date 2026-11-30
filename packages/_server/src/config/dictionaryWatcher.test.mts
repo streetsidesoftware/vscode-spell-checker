@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import type { CSpellSettings } from 'cspell-lib';
 import { join } from 'path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -5,6 +7,8 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { addNodeWatchMockImplementation } from '../test/mock-node-watch.js';
 import { watchFile } from '../utils/watchFile.mjs';
 import { DictionaryWatcher } from './dictionaryWatcher.mjs';
+
+const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 vi.mock('../utils/watchFile.mjs');
 

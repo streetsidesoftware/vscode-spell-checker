@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+
 import type { CSpellSettings } from '@cspell/cspell-types';
 import * as cspell from 'cspell-lib';
 import { describe, expect, test, vi } from 'vitest';
@@ -5,6 +7,8 @@ import {} from 'vscode';
 
 import { isDefined } from '../util/index.mjs';
 import { __testing__ } from './infoHelper.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
 
 vi.mock('vscode');
 vi.mock('vscode-languageclient/node');

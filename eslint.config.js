@@ -33,7 +33,6 @@ export default defineConfig(
             '**/fixtures/**/*.js',
             '**/node_modules/**',
             '**/out/**',
-            '**/scripts/ts-json-schema-generator.cjs',
             '**/temp/**',
             'design_handoff*',
             'graphify-out',

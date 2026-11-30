@@ -1,9 +1,13 @@
+import { fileURLToPath } from 'node:url';
+
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 import { URI as Uri, Utils as UriUtils } from 'vscode-uri';
 
 import { cleanUri, relativeTo, relativeToFile, toFileUri, toUri, uriToName } from './uriHelper.js';
+
+const __filename = fileURLToPath(import.meta.url);
 
 const uri = Uri.parse(import.meta.url);
 
