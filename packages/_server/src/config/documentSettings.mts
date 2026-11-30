@@ -40,7 +40,7 @@ import type { DocumentUri, ServerSideApi, VSCodeSettingsCspell, WorkspaceConfigF
 import { extensionId } from '../constants.mjs';
 import { uniqueFilter } from '../utils/index.mjs';
 import { findMatchingFoldersForUri } from '../utils/matchingFoldersForUri.mjs';
-import { findRepoRoot } from '../vfs/index.mjs';
+import { findGitFolder, findRepoRoot } from '../vfs/index.mjs';
 import type { VSConfigAdvanced } from './cspellConfig/cspellConfig.mjs';
 import { filterMergeFields } from './cspellConfig/cspellMergeFields.mjs';
 import type { EnabledSchemes } from './cspellConfig/FileTypesAndSchemeSettings.mjs';
@@ -55,8 +55,18 @@ import {
     isSchemeEnabled,
 } from './extractEnabledFileTypes.mjs';
 import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { createIgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { filterUrl, toDirURL, toPathURL, tryJoinURL, tryToPathURL, uriToGlobPath, uriToGlobRoot, urlToFilepath } from './urlUtil.mjs';
+import { createIgnorePathPresetsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
+import {
+    filterUrl,
+    normalizeWindowsUrl,
+    toDirURL,
+    toPathURL,
+    tryJoinURL,
+    tryToPathURL,
+    uriToGlobPath,
+    uriToGlobRoot,
+    urlToFilepath,
+} from './urlUtil.mjs';
 import type { TextDocumentUri } from './vscode.config.mjs';
 import { getConfiguration, getWorkspaceFolders } from './vscode.config.mjs';
 import { createWorkspaceNamesResolver, resolveSettings } from './WorkspacePathResolver.mjs';
@@ -137,6 +147,7 @@ export class DocumentSettings {
     private readonly fetchSettingsForUri = this.createCache((docUri: string | undefined) => this._fetchSettingsForUri(docUri));
     private readonly fetchVSCodeConfiguration = this.createCache((uri?: string) => this._fetchVSCodeConfiguration(uri));
     private readonly fetchRepoRootForDir = this.createCache((dir: Uri) => findRepoRoot(dir));
+    private readonly fetchIgnorePathPresetGlobs = this.createCache((rootUri: string) => loadIgnorePathPresetGlobs(rootUri));
     private readonly pendingUrisToRelease: Map<string, NodeJS.Timeout> = new Map();
     public readonly fetchWorkspaceConfiguration = this.createCache((docUri: DocumentUri) => this._fetchWorkspaceConfiguration(docUri));
     private readonly _folders = this.createLazy(() => this.fetchFolders());
@@ -537,7 +548,7 @@ export class DocumentSettings {
         setIfDefined(includeOptions, 'dot', fileSettings.enableGlobDot);
         const includeGlobMatcher = new GlobMatcher(files, includeOptions);
         const ignorePathPresetsMatcher = canCheckAgainstGlob(Uri.parse(globRootFolder.uri))
-            ? await createIgnorePathPresetsMatcher(fileSettings, globRootFolder.uri)
+            ? createIgnorePathPresetsMatcher(fileSettings, globRootFolder.uri, await this.fetchIgnorePathPresetGlobs(globRootFolder.uri))
             : matchNoPreset;
 
         const cSpell = vscodeCSpellConfigSettingsForDocument;
@@ -560,6 +571,23 @@ export class DocumentSettings {
         const folder = (docUri && (await this.findMatchingFolder(docUri))) || folders[0] || this.rootSchemaAndDomainFolderForUri(docUri);
         const resolver = createWorkspaceNamesResolver(folder, folders, settings.workspaceRootPath);
         return resolveSettings(settings, resolver);
+    }
+
+    /**
+     * Find the git folders of the repositories that hold the workspace folders.
+     * Several workspace folders can share one repository, so each git folder is listed once.
+     */
+    async findGitFolders(): Promise<URL[]> {
+        const folders = (await this.folders).filter((folder) => canCheckAgainstGlob(Uri.parse(folder.uri)));
+        const gitFolders = await Promise.all(folders.map((folder) => findGitFolder(toDirURL(folder.uri))));
+        // On Windows, a folder from VS Code and a path read from git spell the drive differently.
+        const byHref = new Map(
+            gitFolders
+                .filter(isDefined)
+                .map((url) => normalizeWindowsUrl(url))
+                .map((url) => [url.href, url]),
+        );
+        return [...byHref.values()];
     }
 
     public async matchingFoldersForUri(docUri: string): Promise<WorkspaceFolder[]> {

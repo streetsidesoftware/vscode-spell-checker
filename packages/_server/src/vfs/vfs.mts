@@ -1,5 +1,6 @@
 import assert from 'node:assert';
 
+import { toFileDirURL, toFileURL } from '@cspell/url';
 import type { VfsStat } from 'cspell-io';
 import { getVirtualFS } from 'cspell-lib';
 import type { URI } from 'vscode-uri';
@@ -108,3 +109,34 @@ export async function findRepoRoot(url: URL | URI | string, options?: FindRepoRo
     const found = await findUp('.git', { ...options, cwd: toUrl(url) });
     return found ? new URL('.', found) : undefined;
 }
+
+/**
+ * Find the git folder of the main repository that holds a folder.
+ *
+ * For a linked worktree, it is the main repository's git folder, which holds the records of every worktree.
+ *
+ * @param dirUrl - the folder, as a URL ending in `/`.
+ * @returns the git folder as a URL ending in `/`, or undefined when the folder is not in a repository.
+ */
+export async function findGitFolder(dirUrl: URL | URI | string): Promise<URL | undefined> {
+    const dotGit = await findUp('.git', { cwd: toUrl(dirUrl) });
+    if (!dotGit) return undefined;
+    if (await isDir(dotGit)) return new URL('.git/', dotGit);
+    // A worktree or a submodule has a `.git` file that points to its own git folder.
+    const gitDir = await readGitPath(dotGit, new URL('.', dotGit));
+    if (!gitDir) return undefined;
+    // A linked worktree's git folder points to the main repository's git folder.
+    return (await readGitPath(new URL('commondir', gitDir), gitDir)) ?? gitDir;
+}
+
+/**
+ * Read a folder path from one of git's files: a `.git` file (`gitdir: <path>`) or `commondir`.
+ * @returns the folder as a URL ending in `/`, or undefined when the file cannot be read.
+ */
+async function readGitPath(file: URL, relativeTo: URL): Promise<URL | undefined> {
+    const text = await readTextFile(file).catch(() => undefined);
+    const gitPath = text?.replace(/^gitdir:/, '').trim();
+    return gitPath ? toFileDirURL(toFileURL(gitPath, relativeTo)) : undefined;
+}
+
+// cspell:ignore commondir gitdir

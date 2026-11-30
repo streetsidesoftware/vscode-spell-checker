@@ -25,10 +25,11 @@ export async function addWorktree(repo: string, worktree: string): Promise<void>
     await mkdir(record, { recursive: true });
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(record, 'gitdir'), path.join(folder, '.git') + '\n');
+    await writeFile(path.join(record, 'commondir'), '../..\n');
     await writeFile(path.join(record, 'HEAD'), 'ref: refs/heads/worktree\n');
     await writeFile(path.join(record, 'COMMIT_EDITMSG'), 'Message\n');
     await writeFile(path.join(folder, '.git'), `gitdir: ${record}\n`);
     await writeFile(path.join(folder, 'README.md'), '# Worktree\n');
 }
 
-// cspell:ignore EDITMSG gitdir
+// cspell:ignore EDITMSG gitdir commondir

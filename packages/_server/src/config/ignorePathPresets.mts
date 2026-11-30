@@ -18,20 +18,39 @@ export interface IgnorePathPresetMatch {
  */
 export type IgnorePathPresetsMatcher = (uri: Uri) => IgnorePathPresetMatch | undefined;
 
-// cspell-lib names the git preset `ignorePathPresets.git` in the globs it returns.
+// cspell-lib names the presets this way in the `source` of the globs it returns.
 const gitPresetName = 'ignorePathPresets.git';
+const nestedWorktreesPresetName = 'ignorePathPresets.nestedWorktrees';
+
+/**
+ * Load the globs of every preset for a folder, whatever the settings enable.
+ *
+ * The nested worktrees are read from the repository's records, so the result is worth keeping per folder.
+ *
+ * @param rootUri - the folder the presets apply to.
+ */
+export function loadIgnorePathPresetGlobs(rootUri: string): Promise<GlobDef[]> {
+    return calcIgnorePathGlobs({}, toDirURL(uriToUrl(rootUri)));
+}
 
 /**
  * Create a matcher for the enabled `ignorePathPresets`.
  *
- * The nested worktrees are read from the repository's records when the matcher is created.
- *
  * @param settings - the settings with `ignorePathPresets`.
  * @param rootUri - the folder the presets apply to. Files outside it are never skipped.
+ * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
  */
-export async function createIgnorePathPresetsMatcher(settings: CSpellSettings, rootUri: string): Promise<IgnorePathPresetsMatcher> {
+export function createIgnorePathPresetsMatcher(
+    settings: CSpellSettings,
+    rootUri: string,
+    presetGlobs: GlobDef[],
+): IgnorePathPresetsMatcher {
     const root = toDirURL(uriToUrl(rootUri));
-    const globs = await calcIgnorePathGlobs(settings, root);
+    const presets = settings.ignorePathPresets;
+    const disabled: Set<string> = new Set();
+    if (presets?.git === false) disabled.add(gitPresetName);
+    if (presets?.nestedWorktrees === false) disabled.add(nestedWorktreesPresetName);
+    const globs = presetGlobs.filter((glob) => !glob.source || !disabled.has(glob.source));
     const matcher = new GlobMatcher(globs, root.href);
 
     return (uri) => {
