@@ -1,7 +1,5 @@
-import { fileURLToPath } from 'node:url';
-
 import * as path from 'path';
-import { pathToFileURL } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { describe, expect, test } from 'vitest';
 import { URI as Uri, Utils as UriUtils } from 'vscode-uri';
 

@@ -126,7 +126,7 @@ export default defineConfig(
         },
     },
     {
-        files: ['**/jest.config.*', '**/__mocks__/**'],
+        files: ['**/__mocks__/**'],
         rules: {
             'n/no-extraneous-require': 'off',
             'no-undef': 'off',

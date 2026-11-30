@@ -1,8 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import nodeModule from 'node:module';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import type { Pattern } from 'cspell-lib';
 import * as cspell from 'cspell-lib';
