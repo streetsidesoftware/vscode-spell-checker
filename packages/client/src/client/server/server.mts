@@ -3,11 +3,12 @@ import type {
     ClientSideApiDef,
     ConfigurationFields,
     GetConfigurationForDocumentResult as APIGetConfigurationForDocumentResult,
+    MessageConnection,
 } from 'code-spell-checker-server/api';
 import { createClientSideApi } from 'code-spell-checker-server/api';
-import type { CodeAction, CodeActionParams, Command, LanguageClient } from 'vscode-languageclient/node';
 import { CodeActionRequest } from 'vscode-languageclient/node';
 
+import type { LsCodeAction, LsCodeActionParams, LsCommand } from '../../vscode-languageclient/types.js';
 import { vfsReadDirectory, vfsReadFile, vfsStat } from './vfs.js';
 
 export type {
@@ -71,15 +72,13 @@ interface Disposable {
     dispose: () => void;
 }
 
-type RequestCodeActionResult = (Command | CodeAction)[] | null;
+type RequestCodeActionResult = (LsCommand | LsCodeAction)[] | null;
 
-export async function requestCodeAction(client: LanguageClient, params: CodeActionParams): Promise<RequestCodeActionResult> {
-    const request = CodeActionRequest.type;
-    const result = await client.sendRequest(request, params);
-    return result;
+export function requestCodeAction(client: MessageConnection, params: LsCodeActionParams): Promise<RequestCodeActionResult> {
+    return client.sendRequest<RequestCodeActionResult>(CodeActionRequest.method, params);
 }
 
-export function createServerApi(client: LanguageClient): ServerApi {
+export function createServerApi(client: MessageConnection): ServerApi {
     const def: ClientSideApiDef = {
         serverRequests: {
             isSpellCheckEnabled: true,

@@ -37,6 +37,7 @@ import { createBroadcaster } from '../util/broadcaster.js';
 import { extractUriFromConfigurationScope, findConicalDocumentScope } from '../util/documentUri.js';
 import { logErrors, silenceErrors, toError } from '../util/errors.js';
 import type { Maybe } from '../util/index.mjs';
+import type { Converter } from '../vscode-languageclient/types.js';
 import { Resolvable } from './Resolvable.js';
 import type {
     FieldExistsInTarget,
@@ -70,7 +71,7 @@ interface TextDocumentInfo {
 const uriSeparator = '||';
 
 export class CSpellClient implements Disposable {
-    readonly client: LanguageClient;
+    private readonly client: LanguageClient;
     readonly import: Set<string> = new Set();
     readonly languageIds: Set<string>;
     readonly allowedSchemas: Set<string>;
@@ -280,6 +281,10 @@ export class CSpellClient implements Disposable {
             this.whenReady(() => this.serverApi.registerConfigurationFile(path)),
             'registerConfiguration',
         );
+    }
+
+    get protocol2CodeConverter(): Converter {
+        return this.client.protocol2CodeConverter;
     }
 
     get diagnostics(): Maybe<DiagnosticCollection> {
