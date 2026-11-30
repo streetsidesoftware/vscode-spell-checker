@@ -57,7 +57,7 @@ export default defineConfig(
     },
     {
         rules: {
-            // Stable in every Node version we support. The plugin flags them only because `engines` includes Node 23.
+            // Stable on Node 22.16+ and 24+. The plugin flags them only because `engines` also matches Node 23.
             'n/no-unsupported-features/node-builtins': ['error', { ignores: ['import.meta.dirname', 'import.meta.filename'] }],
         },
     },
