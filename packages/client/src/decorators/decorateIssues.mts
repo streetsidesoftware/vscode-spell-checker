@@ -1,7 +1,8 @@
 import { isDefined } from '@internal/common-utils';
 import { createDisposableList } from 'utils-disposables';
 import type { DecorationOptions, DiagnosticChangeEvent, TextEditor, TextEditorDecorationType, Uri } from 'vscode';
-import vscode, { ColorThemeKind, MarkdownString, Range, window, workspace } from 'vscode';
+import * as vscode from 'vscode';
+import { ColorThemeKind, MarkdownString, Range, window, workspace } from 'vscode';
 
 import type { PartialCSpellUserSettings } from '../client/index.mjs';
 import { commandUri, createTextEditCommand } from '../commands.mjs';

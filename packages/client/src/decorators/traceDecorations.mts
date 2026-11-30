@@ -1,6 +1,6 @@
 import { createDisposableList } from 'utils-disposables';
 import type { TextEditorDecorationType } from 'vscode';
-import vscode from 'vscode';
+import * as vscode from 'vscode';
 
 import type { CSpellClient } from '../client/index.mjs';
 import { extensionId } from '../constants.js';

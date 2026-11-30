@@ -99,6 +99,13 @@ export default defineConfig(
                     ignoreRestSiblings: true,
                 },
             ],
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: "ImportDeclaration[source.value='vscode'] > ImportDefaultSpecifier",
+                    message: "The ESM 'vscode' module has no default export. Use `import * as vscode from 'vscode'`.",
+                },
+            ],
             'n/no-missing-import': [
                 'off', // disabled because it is not working correctly
                 {
