@@ -32,7 +32,6 @@
     "@cspell/cspell-types": "^10.6.0",
     "@cspell/url": "^10.6.0",
     "@internal/common-utils": "file:../__utils",
-    "cspell-config-lib": "^10.6.0",
     "cspell-gitignore": "^10.6.0",
     "cspell-glob": "^10.6.0",
     "cspell-io": "^10.6.0",
@@ -44,9 +43,9 @@
     "ts-json-schema-generator": "^2.10.0",
     "utils-disposables": "file:../utils-disposables",
     "utils-logger": "file:../utils-logger",
+    "vscode-languageserver": "^11.0.2",
     "vscode-languageserver-textdocument": "^1.0.16",
     "vscode-languageserver-types": "^3.18.6",
-    "vscode-languageserver": "^11.0.2",
     "vscode-uri": "^3.2.0"
   },
   "dependencies": {

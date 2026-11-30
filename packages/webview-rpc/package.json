@@ -33,7 +33,6 @@
   "license": "MIT",
   "dependencies": {
     "json-rpc-api": "file:../json-rpc-api",
-    "utils-disposables": "file:../utils-disposables",
     "vscode-jsonrpc": "^10.0.2"
   },
   "files": [
@@ -46,6 +45,5 @@
   ],
   "engines": {
     "node": ">=22.20.0"
-  },
-  "devDependencies": {}
+  }
 }

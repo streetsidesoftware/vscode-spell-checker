@@ -18,7 +18,6 @@
     "watch": "tsc -p . --watch"
   },
   "devDependencies": {
-    "@types/deep-equal": "^1.0.4",
     "@types/json-schema": "^7.0.15"
   },
   "dependencies": {

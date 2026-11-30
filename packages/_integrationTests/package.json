@@ -24,14 +24,13 @@
   "author": "",
   "license": "MIT",
   "devDependencies": {
-    "@cspell/cspell-types": "^10.6.0",
     "@cspell/dict-de-de": "^4.1.4",
     "@types/chai": "^5.2.3",
     "@types/decompress": "^4.2.7",
+    "@types/kefir": "^3.8.11",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.20.7",
-    "chai": "^6.3.0",
-    "cross-env": "^10.1.0"
+    "chai": "^6.3.0"
   },
   "peerDependenciesMeta": {},
   "dependencies": {
