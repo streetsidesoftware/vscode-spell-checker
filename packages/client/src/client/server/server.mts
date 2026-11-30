@@ -8,6 +8,7 @@ import type {
 import { createClientSideApi } from 'code-spell-checker-server/api';
 import { CodeActionRequest } from 'vscode-languageclient/node';
 
+import type { LsCodeAction, LsCodeActionParams, LsCommand } from '../../vscode-languageclient/types.js';
 import { vfsReadDirectory, vfsReadFile, vfsStat } from './vfs.js';
 
 export type {
@@ -71,52 +72,9 @@ interface Disposable {
     dispose: () => void;
 }
 
-// Shadow types for the Language Server Protocol code action request.
-// They keep `vscode-languageclient` out of the exported declarations.
+type RequestCodeActionResult = (LsCommand | LsCodeAction)[] | null;
 
-interface LsPosition {
-    line: number;
-    character: number;
-}
-
-interface LsRange {
-    start: LsPosition;
-    end: LsPosition;
-}
-
-interface LsMarkupContent {
-    kind: string;
-    value: string;
-}
-
-interface LsDiagnostic {
-    range: LsRange;
-    message: string | LsMarkupContent;
-    severity?: number;
-    source?: string;
-}
-
-interface CodeActionParams {
-    textDocument: { uri: string };
-    range: LsRange;
-    context: { diagnostics: LsDiagnostic[] };
-}
-
-interface Command {
-    title: string;
-    command: string;
-    arguments?: unknown[];
-}
-
-interface CodeAction {
-    title: string;
-    kind?: string;
-    command?: Command;
-}
-
-type RequestCodeActionResult = (Command | CodeAction)[] | null;
-
-export function requestCodeAction(client: MessageConnection, params: CodeActionParams): Promise<RequestCodeActionResult> {
+export function requestCodeAction(client: MessageConnection, params: LsCodeActionParams): Promise<RequestCodeActionResult> {
     return client.sendRequest<RequestCodeActionResult>(CodeActionRequest.method, params);
 }
 
