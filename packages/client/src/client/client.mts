@@ -22,7 +22,6 @@ import { EventEmitter, languages as vsCodeSupportedLanguages, Uri, workspace } f
 import type { CodeActionParams, ForkOptions, LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
 import {
     CodeActionContext as VSCodeLangClientCodeActionContext,
-    CodeActionRequest,
     LanguageClient,
     TextDocumentIdentifier as VSCodeLangClientTextDocumentIdentifier,
     TransportKind as VSCodeLangClientTransportKind,
@@ -49,7 +48,7 @@ import type {
     WorkspaceConfigForDocumentRequest,
     WorkspaceConfigForDocumentResponse,
 } from './server/index.mjs';
-import { createServerApi } from './server/index.mjs';
+import { createServerApi, requestCodeAction } from './server/index.mjs';
 
 export type { GetConfigurationForDocumentResult } from './server/index.mjs';
 
@@ -341,7 +340,7 @@ export class CSpellClient implements Disposable {
             range: mapRangeToLc(range),
             context: VSCodeLangClientCodeActionContext.create(diagnostics.map(mapDiagnosticToLc)),
         };
-        const r = await this.client.sendRequest(CodeActionRequest.type, params);
+        const r = await requestCodeAction(this.client, params);
         if (!r) return [];
 
         const actions = r.filter(isLcCodeAction).map(mapLcCodeAction);
