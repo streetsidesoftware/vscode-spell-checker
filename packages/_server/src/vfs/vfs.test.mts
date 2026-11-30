@@ -1,4 +1,4 @@
-// cspell:ignore gitdir
+// cspell:ignore gitdir commondir
 
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -8,7 +8,8 @@ import { pathToFileURL } from 'node:url';
 import type { VfsStat } from 'cspell-io';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 
-import { findRepoRoot, findUp, normalizeDirUrl } from './vfs.mjs';
+import { addWorktree, createRepoWithWorktree } from '../test/gitWorktree.mjs';
+import { findGitFolder, findRepoRoot, findUp, normalizeDirUrl } from './vfs.mjs';
 
 const packageRoot = new URL('../../', import.meta.url);
 const repoRoot = new URL('../../', packageRoot);
@@ -67,6 +68,42 @@ describe('vfs', () => {
         `('findRepoRoot "$dir"', async ({ dir, expected }) => {
             const result = await findRepoRoot(new URL(dir, clone));
             expect(result?.toString()).toEqual(new URL(expected, clone).toString());
+        });
+    });
+
+    describe('findGitFolder', () => {
+        const packageTempDir = new URL('temp/', packageRoot);
+        let tempDir = '';
+        let repo: URL;
+
+        beforeAll(async () => {
+            await mkdir(packageTempDir, { recursive: true });
+            tempDir = await mkdtemp(path.join(packageTempDir.pathname, 'vfs-git-folder-'));
+            repo = pathToFileURL(tempDir + '/repo/');
+            await createRepoWithWorktree(repo.pathname, '.claude/worktrees/wt');
+            await addWorktree(repo.pathname, '.claude/worktrees/wt/.claude/worktrees/inner');
+            await mkdir(new URL('packages/client/', repo), { recursive: true });
+        });
+
+        afterAll(async () => {
+            await rm(tempDir, { recursive: true, force: true });
+        });
+
+        test.each`
+            dir                                                | expected
+            ${''}                                              | ${'.git/'}
+            ${'packages/client/'}                              | ${'.git/'}
+            ${'.claude/worktrees/wt/'}                         | ${'.git/'}
+            ${'.claude/worktrees/wt/.claude/worktrees/inner/'} | ${'.git/'}
+        `('findGitFolder "$dir" is "$expected"', async ({ dir, expected }) => {
+            const result = await findGitFolder(new URL(dir, repo));
+            expect(result?.href).toEqual(new URL(expected, repo).href);
+        });
+
+        test('a worktree without a commondir uses its own git folder', async () => {
+            const gitDir = new URL('.git/worktrees/wt/', repo);
+            await rm(new URL('commondir', gitDir));
+            expect((await findGitFolder(new URL('.claude/worktrees/wt/', repo)))?.href).toEqual(gitDir.href);
         });
     });
 });

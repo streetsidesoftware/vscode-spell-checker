@@ -46,6 +46,7 @@ import { isUrlIncludedByDefault } from './config/docUriHelper.mjs';
 import { isFileTypeEnabled } from './config/extractEnabledFileTypes.mjs';
 import { sanitizeSettings } from './config/sanitizeSettings.mjs';
 import type { TextDocumentUri } from './config/vscode.config.mjs';
+import { WorktreeWatcher } from './config/worktreeWatcher.mjs';
 import { defaultCheckLimit } from './constants.mjs';
 import { DocumentCheckedRangesStore } from './DocumentCheckedRangesStore.mjs';
 import { DocumentValidationController } from './DocumentValidationController.mjs';
@@ -157,6 +158,7 @@ export function run(): void {
     dd(bindFileSystemProvider(connection, clientServerApi, documents));
 
     const documentSettings = new DocumentSettings(connection, clientServerApi, defaultSettings);
+    const worktreeWatcher = dd(new WorktreeWatcher(connection, onWorktreeChange));
 
     /**
      * Force the server to re-evaluate the configuration and re-check all documents.
@@ -381,12 +383,22 @@ export function run(): void {
         catchPromise(updateLogLevel(), 'handleConfigChange');
     }
 
+    function onWorktreeChange() {
+        logInfo('Worktree Change');
+        triggerUpdateConfig.next(undefined);
+    }
+
     async function updateActiveSettings() {
         log('updateActiveSettings');
         await documentSettings.resetSettings();
         dictionaryWatcher.clear();
         blockedFiles.clear();
         triggerValidateAll.next(undefined);
+        catchPromise(watchWorktrees(), 'updateActiveSettings');
+    }
+
+    async function watchWorktrees() {
+        await worktreeWatcher.watch(await documentSettings.findGitFolders());
     }
 
     function getActiveSettings(doc: TextDocumentUri | undefined) {

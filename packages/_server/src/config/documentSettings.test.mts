@@ -1,6 +1,5 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import nodeModule from 'node:module';
-import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import type { Pattern } from 'cspell-lib';
@@ -11,7 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from 'vit
 import type { ConfigurationItem, Connection, WorkspaceFolder } from 'vscode-languageserver/node';
 import { URI as Uri } from 'vscode-uri';
 
-import { createRepoWithWorktree } from '../test/gitWorktree.mjs';
+import { addWorktree, createRepoWithWorktree } from '../test/gitWorktree.mjs';
 import { createMockServerSideApi } from '../test/test.api.js';
 import { extendExpect } from '../test/test.matchers.js';
 import type { CSpellUserAndExtensionSettings } from './cspellConfig/index.mjs';
@@ -424,7 +423,9 @@ describe('Validate DocumentSettings', () => {
         let repo = '';
 
         beforeAll(async () => {
-            tempDir = await mkdtemp(Path.join(tmpdir(), 'document-settings-'));
+            const packageTempDir = Path.join(pathWorkspaceServer, 'temp');
+            await mkdir(packageTempDir, { recursive: true });
+            tempDir = await mkdtemp(Path.join(packageTempDir, 'document-settings-'));
             repo = Path.join(tempDir, 'repo');
             await createRepoWithWorktree(repo, '.claude/worktrees/wt');
         });
@@ -451,6 +452,36 @@ describe('Validate DocumentSettings', () => {
             const uri = Uri.file(Path.join(repo, file));
             expect((await docSettings.calcIncludeExclude(uri)).exclude).toBe(exclude);
             expect((await docSettings.calcExcludedBy(uri.toString())).map((ex) => ex.settings.name)).toEqual(excludedBy);
+        });
+
+        test('a new worktree is found after the settings are reset', async () => {
+            mockGetWorkspaceFolders.mockReturnValue(Promise.resolve([{ uri: Uri.file(repo).toString(), name: 'repo' }]));
+            mockGetConfiguration.mockReturnValue(Promise.resolve([{}, {}]));
+            const docSettings = newDocumentSettings();
+            const before = Uri.file(Path.join(repo, 'README.md'));
+            const inLateWorktree = Uri.file(Path.join(repo, '.worktrees/late/README.md'));
+
+            expect((await docSettings.calcIncludeExclude(before)).exclude).toBe(false);
+            await addWorktree(repo, '.worktrees/late');
+            // The folder's worktrees are read once, so the new one is not seen yet.
+            expect((await docSettings.calcIncludeExclude(inLateWorktree)).exclude).toBe(false);
+
+            await docSettings.resetSettings();
+            expect((await docSettings.calcIncludeExclude(inLateWorktree)).exclude).toBe(true);
+        });
+
+        test('findGitFolders lists a repository once for nested workspace folders', async () => {
+            mockGetWorkspaceFolders.mockReturnValue(
+                Promise.resolve([
+                    { uri: Uri.file(repo).toString(), name: 'repo' },
+                    { uri: Uri.file(Path.join(repo, '.claude/worktrees/wt')).toString(), name: 'wt' },
+                    { uri: Uri.file(Path.join(repo, 'packages/client')).toString(), name: 'client' },
+                    { uri: 'untitled:Untitled-1', name: 'untitled' },
+                ]),
+            );
+            const docSettings = newDocumentSettings();
+            const gitFolders = await docSettings.findGitFolders();
+            expect(gitFolders.map((url) => url.href)).toEqual([Uri.file(Path.join(repo, '.git/')).toString()]);
         });
     });
 
