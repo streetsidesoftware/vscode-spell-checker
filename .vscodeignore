@@ -30,7 +30,7 @@
 !packages/_serverPatternMatcher/dist/main.js
 !packages/_serverPatternMatcher/package.json
 
-!packages/client/dist/**/*.cjs
+!packages/client/dist/**/*.mjs
 !packages/client/License.txt
 !packages/client/package.json
 !resources/**

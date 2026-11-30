@@ -1,7 +1,7 @@
 import { autoResolve } from '@streetsidesoftware/auto-resolve-map';
 import { createDisposableList } from 'utils-disposables';
 import type { Disposable } from 'vscode';
-import vscode from 'vscode';
+import * as vscode from 'vscode';
 
 import type { ServerResponseIsSpellCheckEnabledForFile } from '../client/client.mjs';
 import { knownCommands } from '../commands.mjs';

@@ -1,7 +1,7 @@
 import type { IssueType } from '@cspell/cspell-types';
 import { createDisposableList } from 'utils-disposables';
 import type { Diagnostic, Disposable, Event, Range, Selection, TabChangeEvent, TextDocument, TextEditor, Uri } from 'vscode';
-import vscode from 'vscode';
+import * as vscode from 'vscode';
 
 import { diagnosticSource, extensionId } from './constants.js';
 import { getDependencies } from './di.mjs';

@@ -4,7 +4,7 @@ export default defineConfig([
     {
         entry: ['src/extension.mts', 'src/extensionApi.mts'],
         outDir: 'dist',
-        format: ['cjs'],
+        format: ['esm'],
         dts: false,
         sourcemap: true,
         // splitting: false,

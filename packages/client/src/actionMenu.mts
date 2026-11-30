@@ -3,7 +3,7 @@ import type { CSpellUserAndExtensionSettings } from 'code-spell-checker-server/l
 import { configDefaults, ConfigFields } from 'code-spell-checker-server/lib';
 import { createDisposableList } from 'utils-disposables';
 import type { Disposable, QuickPickItem } from 'vscode';
-import vscode from 'vscode';
+import * as vscode from 'vscode';
 
 import type { GetConfigurationForDocumentResult } from './client/index.mts';
 import { generateOpenSettingsCommand, knownCommands } from './commands.mjs';

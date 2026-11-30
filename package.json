@@ -9,7 +9,7 @@
   "publisher": "streetsidesoftware",
   "private": true,
   "type": "module",
-  "main": "./packages/client/dist/extension.cjs",
+  "main": "./packages/client/dist/extension.mjs",
   "repository": {
     "type": "git",
     "url": "https://github.com/streetsidesoftware/vscode-spell-checker"
