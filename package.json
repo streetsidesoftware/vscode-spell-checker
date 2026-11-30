@@ -23,7 +23,7 @@
   "engines": {
     "node": ">=22.20.0",
     "yarn": "0",
-    "vscode": "^1.104.0"
+    "vscode": "^1.106.0"
   },
   "sponsor": {
     "url": "https://github.com/sponsors/streetsidesoftware"
@@ -5221,7 +5221,7 @@
     "@internal/vitest-config": "file:./tools/vitest-config",
     "@tsconfig/node22": "^22.0.7",
     "@types/node": "^22.20.7",
-    "@types/vscode": "1.104.0",
+    "@types/vscode": "1.106.0",
     "@types/vscode-webview": "^1.57.5",
     "@vscode/vsce": "^4.1.1",
     "ansi-styles": "^7.0.0",
