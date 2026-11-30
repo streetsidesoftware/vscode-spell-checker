@@ -5,7 +5,7 @@ Terms and concepts a maintainer needs to know: about the extension, cspell, and 
 ## Client
 
 The extension code that runs in the VS Code extension host: `packages/client`. It registers commands, menus, views,
-and code actions, and starts the [server](#server). Bundled into `packages/client/dist/extension.cjs`.
+and code actions, and starts the [server](#server). Bundled into `packages/client/dist/extension.mjs`.
 
 ## Config target
 
