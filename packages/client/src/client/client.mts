@@ -22,6 +22,7 @@ import { EventEmitter, languages as vsCodeSupportedLanguages, Uri, workspace } f
 import type { CodeActionParams, ForkOptions, LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
 import {
     CodeActionContext as VSCodeLangClientCodeActionContext,
+    CodeActionRequest,
     LanguageClient,
     TextDocumentIdentifier as VSCodeLangClientTextDocumentIdentifier,
     TransportKind as VSCodeLangClientTransportKind,
@@ -37,6 +38,7 @@ import { createBroadcaster } from '../util/broadcaster.js';
 import { extractUriFromConfigurationScope, findConicalDocumentScope } from '../util/documentUri.js';
 import { logErrors, silenceErrors, toError } from '../util/errors.js';
 import type { Maybe } from '../util/index.mjs';
+import type { Converter } from '../vscode-languageclient/types.js';
 import { Resolvable } from './Resolvable.js';
 import type {
     FieldExistsInTarget,
@@ -47,7 +49,7 @@ import type {
     WorkspaceConfigForDocumentRequest,
     WorkspaceConfigForDocumentResponse,
 } from './server/index.mjs';
-import { createServerApi, requestCodeAction } from './server/index.mjs';
+import { createServerApi } from './server/index.mjs';
 
 export type { GetConfigurationForDocumentResult } from './server/index.mjs';
 
@@ -70,7 +72,7 @@ interface TextDocumentInfo {
 const uriSeparator = '||';
 
 export class CSpellClient implements Disposable {
-    readonly client: LanguageClient;
+    private readonly client: LanguageClient;
     readonly import: Set<string> = new Set();
     readonly languageIds: Set<string>;
     readonly allowedSchemas: Set<string>;
@@ -282,6 +284,10 @@ export class CSpellClient implements Disposable {
         );
     }
 
+    get protocol2CodeConverter(): Converter {
+        return this.client.protocol2CodeConverter;
+    }
+
     get diagnostics(): Maybe<DiagnosticCollection> {
         return (this.client && this.client.diagnostics) || undefined;
     }
@@ -335,7 +341,7 @@ export class CSpellClient implements Disposable {
             range: mapRangeToLc(range),
             context: VSCodeLangClientCodeActionContext.create(diagnostics.map(mapDiagnosticToLc)),
         };
-        const r = await requestCodeAction(this.client, params);
+        const r = await this.client.sendRequest(CodeActionRequest.type, params);
         if (!r) return [];
 
         const actions = r.filter(isLcCodeAction).map(mapLcCodeAction);
