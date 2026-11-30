@@ -26,7 +26,7 @@ describe('Validate uriHelper', () => {
         ${uri}                                           | ${uri}
         ${'http://www.streetsidesoftware.nl'}            | ${'http://www.streetsidesoftware.nl/'}
         ${Uri.parse('http://www.streetsidesoftware.nl')} | ${'http://www.streetsidesoftware.nl/'}
-        ${__filename}                                    | ${Uri.parse(import.meta.url)}
+        ${import.meta.filename}                          | ${Uri.parse(import.meta.url)}
         ${path.resolve('/file.js')}                      | ${Uri.file(path.resolve('/file.js'))}
     `('toFileUri $uri', ({ uri, expected }) => {
         expect(toFileUri(uri).toString()).toBe(expected.toString());

@@ -44,7 +44,7 @@ const mockFindPackageJSON = vi.mocked(nodeModule.findPackageJSON);
 
 const mockGetWorkspaceFolders = vi.mocked(getWorkspaceFolders);
 const mockGetConfiguration = vi.mocked(getConfiguration);
-const pathWorkspaceServer = Path.resolve(Path.join(__dirname, '..', '..'));
+const pathWorkspaceServer = Path.resolve(Path.join(import.meta.dirname, '..', '..'));
 const pathWorkspaceRoot = Path.resolve(Path.join(pathWorkspaceServer, '..', '..'));
 const pathWorkspaceClient = Path.resolve(Path.join(pathWorkspaceServer, '..', 'client'));
 const pathSampleSourceFiles = Path.join(pathWorkspaceServer, 'sampleSourceFiles');
@@ -402,11 +402,11 @@ describe('Validate DocumentSettings', () => {
     });
 
     test.each`
-        filename                                   | expected
-        ${sampleFiles.sampleNodePackage}           | ${true}
-        ${Path.join(__dirname, 'temp/my_file.js')} | ${true}
-        ${sampleFiles.sampleClientEsLint}          | ${false}
-        ${sampleFiles.sampleServerPackageLock}     | ${false}
+        filename                                             | expected
+        ${sampleFiles.sampleNodePackage}                     | ${true}
+        ${Path.join(import.meta.dirname, 'temp/my_file.js')} | ${true}
+        ${sampleFiles.sampleClientEsLint}                    | ${false}
+        ${sampleFiles.sampleServerPackageLock}               | ${false}
     `('isGitIgnored $filename', async ({ filename, expected }: IsExcludeByTest) => {
         const mockFolders: WorkspaceFolder[] = [workspaceFolderRoot, workspaceFolderClient, workspaceFolderServer];
         mockGetWorkspaceFolders.mockReturnValue(Promise.resolve(mockFolders));

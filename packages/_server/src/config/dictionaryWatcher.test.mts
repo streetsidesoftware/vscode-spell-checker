@@ -8,9 +8,9 @@ import { DictionaryWatcher } from './dictionaryWatcher.mjs';
 
 vi.mock('../utils/watchFile.mjs');
 
-const dictA = join(__dirname, 'dictA.txt');
-const dictB = join(__dirname, 'dictB.txt');
-const dictC = join(__dirname, 'dictC.txt');
+const dictA = join(import.meta.dirname, 'dictA.txt');
+const dictB = join(import.meta.dirname, 'dictB.txt');
+const dictC = join(import.meta.dirname, 'dictC.txt');
 
 const sampleConfig: CSpellSettings = {
     dictionaryDefinitions: [

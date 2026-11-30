@@ -10,7 +10,7 @@ import type { PackageJson } from '../vscode/packageJson.js';
 export { isDefined } from '../util/index.mjs';
 export { mustBeDefined } from '@internal/common-utils/util';
 
-const rootClient = path.join(__dirname, '../..');
+const rootClient = path.join(import.meta.dirname, '../..');
 const root = path.join(rootClient, '../..');
 const tempClient = path.join(rootClient, 'temp');
 

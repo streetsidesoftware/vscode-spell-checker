@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 
 import { ConfigWatcher } from './configWatcher.mjs';
 
-const folderDir = path.resolve(__dirname, '../..');
+const folderDir = path.resolve(import.meta.dirname, '../..');
 const sampleFilesDir = path.resolve(folderDir, 'sampleSourceFiles');
 const tempDir = path.resolve(folderDir, 'temp');
 
