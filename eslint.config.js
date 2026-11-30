@@ -35,7 +35,6 @@ export default defineConfig(
             '**/out/**',
             '**/scripts/ts-json-schema-generator.cjs',
             '**/temp/**',
-            '**/webpack*.js',
             'design_handoff*',
             'graphify-out',
             'package-lock.json',
@@ -109,16 +108,7 @@ export default defineConfig(
         },
     },
     {
-        files: [
-            '**/__mocks__/**',
-            '**/*.test.*',
-            '**/build.mjs',
-            '**/rollup.config.mjs',
-            '**/test.*',
-            '**/test/**',
-            '**/tsdown.config.*',
-            '**/tsup.config.*',
-        ],
+        files: ['**/__mocks__/**', '**/*.test.*', '**/build.mjs', '**/test.*', '**/test/**', '**/tsdown.config.*'],
         rules: {
             'no-useless-assignment': 'off',
             'n/no-extraneous-require': 'off', // Mostly for __mocks__ and test files
