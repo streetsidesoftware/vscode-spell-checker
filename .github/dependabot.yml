@@ -9,7 +9,7 @@ updates:
     directory: '/' # Location of package manifests
     versioning-strategy: increase
     schedule:
-      interval: 'weekly'
+      interval: 'daily'
     groups:
       production-dependencies:
         dependency-type: 'production'
