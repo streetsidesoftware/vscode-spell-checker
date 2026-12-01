@@ -34,6 +34,15 @@ describe('PresetGlobsGate', () => {
         expect(await gate.setVisibleUris([otherMatched])).toEqual([]);
         expect(await gate.setVisibleUris([matched, otherMatched])).toEqual([matched]);
     });
+
+    test('a failed match check returns the document, so it is checked', async () => {
+        const failing = 'file:///repo/failing.md';
+        const gate = new PresetGlobsGate(async (uri) => {
+            if (uri === failing) throw new Error('fetch failed');
+            return uri === matched;
+        });
+        expect(await gate.setVisibleUris([matched, failing, notMatched])).toEqual([matched, failing]);
+    });
 });
 
 function createGate(): PresetGlobsGate {

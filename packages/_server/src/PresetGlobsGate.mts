@@ -19,7 +19,8 @@ export class PresetGlobsGate {
         const previous = this.#visibleUris;
         this.#visibleUris = new Set(uris);
         const added = [...this.#visibleUris].filter((uri) => !previous.has(uri));
-        const isMatched = await Promise.all(added.map((uri) => this.isMatchedByPresetGlobs(uri)));
+        // A failed check counts as a match: queueing a visible document only makes the pipeline check it again.
+        const isMatched = await Promise.all(added.map((uri) => this.isMatchedByPresetGlobs(uri).catch(() => true)));
         return added.filter((_, i) => isMatched[i]);
     }
 }
