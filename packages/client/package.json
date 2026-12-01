@@ -60,7 +60,7 @@
     "utils-disposables": "file:../utils-disposables",
     "utils-logger": "file:../utils-logger",
     "vscode-jsonrpc": "^10.0.2",
-    "vscode-languageclient": "^11.0.1",
+    "vscode-languageclient": "^12.0.0",
     "vscode-uri": "^3.2.0",
     "vscode-webview-rpc": "file:../webview-rpc",
     "webview-api": "file:../webview-api",
