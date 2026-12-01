@@ -471,6 +471,52 @@ describe('Validate DocumentSettings', () => {
             expect((await docSettings.calcIncludeExclude(inLateWorktree)).exclude).toBe(true);
         });
 
+        test.each`
+            file                                | cSpell                                               | expected
+            ${'README.md'}                      | ${{}}                                                | ${false}
+            ${'.git/config'}                    | ${{}}                                                | ${true}
+            ${'.git/config'}                    | ${{ ignorePathPresets: { git: false } }}             | ${true}
+            ${'.git/COMMIT_EDITMSG'}            | ${{}}                                                | ${false}
+            ${'.claude/worktrees/wt/README.md'} | ${{}}                                                | ${true}
+            ${'.claude/worktrees/wt/README.md'} | ${{ ignorePathPresets: { nestedWorktrees: false } }} | ${true}
+            ${'.claude/worktrees/wt/.git'}      | ${{}}                                                | ${true}
+            ${'.claude/worktrees/README.md'}    | ${{}}                                                | ${false}
+        `('isMatchedByPresetGlobs $file with $cSpell is $expected', async ({ file, cSpell, expected }) => {
+            mockGetWorkspaceFolders.mockReturnValue(Promise.resolve([{ uri: Uri.file(repo).toString(), name: 'repo' }]));
+            mockGetConfiguration.mockReturnValue(Promise.resolve([cSpell, {}]));
+            const docSettings = newDocumentSettings();
+            expect(await docSettings.isMatchedByPresetGlobs(Uri.file(Path.join(repo, file)).toString())).toBe(expected);
+        });
+
+        test.each`
+            uri                                                                  | expected
+            ${'untitled:Untitled-1'}                                             | ${false}
+            ${() => Uri.file(Path.join(repo, '.claude/worktrees/wt/a.md'))}      | ${false}
+            ${() => Uri.file(Path.join(repo, '.claude/worktrees/wt/.git'))}      | ${false}
+            ${() => Uri.file(Path.join(repo, '.claude/worktrees/wt/docs/b.md'))} | ${false}
+            ${() => Uri.file(Path.join(repo, 'packages/client/c.md'))}           | ${false}
+        `('isMatchedByPresetGlobs with the worktree and a package as workspace folders: $uri is $expected', async ({ uri, expected }) => {
+            mockGetWorkspaceFolders.mockReturnValue(
+                Promise.resolve([
+                    { uri: Uri.file(Path.join(repo, '.claude/worktrees/wt')).toString(), name: 'wt' },
+                    { uri: Uri.file(Path.join(repo, 'packages/client')).toString(), name: 'client' },
+                ]),
+            );
+            const docSettings = newDocumentSettings();
+            const docUri = typeof uri === 'function' ? uri().toString() : uri;
+            expect(await docSettings.isMatchedByPresetGlobs(docUri)).toBe(expected);
+        });
+
+        test('isMatchedByPresetGlobs is false outside every workspace folder', async () => {
+            mockGetWorkspaceFolders.mockReturnValue(
+                Promise.resolve([{ uri: Uri.file(Path.join(repo, 'packages/client')).toString(), name: 'client' }]),
+            );
+            const docSettings = newDocumentSettings();
+            expect(await docSettings.isMatchedByPresetGlobs(Uri.file(Path.join(repo, '.claude/worktrees/wt/README.md')).toString())).toBe(
+                false,
+            );
+        });
+
         test('findGitFolders lists a repository once for nested workspace folders', async () => {
             mockGetWorkspaceFolders.mockReturnValue(
                 Promise.resolve([

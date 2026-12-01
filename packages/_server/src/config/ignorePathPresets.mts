@@ -34,6 +34,17 @@ export function loadIgnorePathPresetGlobs(rootUri: string): Promise<GlobDef[]> {
 }
 
 /**
+ * Create a check for files matched by any preset's globs, whatever the settings enable.
+ *
+ * @param rootUri - the folder the presets apply to.
+ * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
+ */
+export function createPresetGlobsMatcher(rootUri: string, presetGlobs: GlobDef[]): (uri: Uri) => boolean {
+    const matcher = new GlobMatcher(presetGlobs, toDirURL(uriToUrl(rootUri)).href);
+    return (uri) => matcher.match(uriToGlobPath(uri));
+}
+
+/**
  * Create a matcher for the enabled `ignorePathPresets`.
  *
  * @param settings - the settings with `ignorePathPresets`.
