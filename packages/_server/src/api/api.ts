@@ -77,6 +77,13 @@ export interface ServerNotificationsAPI {
      * @returns void
      */
     registerConfigurationFile: (url: string) => void;
+    /**
+     * Tell the server which documents the user can see. Files matched by the `ignorePathPresets` globs are checked
+     * only while they are visible.
+     * @param uris - the URIs of all visible documents. It replaces the previous list.
+     * @returns void
+     */
+    notifyVisibleDocuments: (uris: string[]) => void;
 }
 
 /**

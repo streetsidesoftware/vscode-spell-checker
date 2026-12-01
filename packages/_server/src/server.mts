@@ -51,6 +51,7 @@ import { defaultCheckLimit } from './constants.mjs';
 import { DocumentCheckedRangesStore } from './DocumentCheckedRangesStore.mjs';
 import { DocumentValidationController } from './DocumentValidationController.mjs';
 import { handleCheckDocumentRequest } from './handleCheckDocumentRequest.js';
+import { PresetGlobsGate } from './PresetGlobsGate.mjs';
 import { createProgressNotifier } from './progressNotifier.mjs';
 import type { PartialServerSideHandlers } from './serverApi.mjs';
 import { createServerApi } from './serverApi.mjs';
@@ -137,6 +138,7 @@ export function run(): void {
         serverNotifications: {
             notifyConfigChange,
             registerConfigurationFile,
+            notifyVisibleDocuments,
         },
         serverRequests: {
             getConfigurationForDocument: handleGetConfigurationForDocument,
@@ -158,6 +160,7 @@ export function run(): void {
     dd(bindFileSystemProvider(connection, clientServerApi, documents));
 
     const documentSettings = new DocumentSettings(connection, clientServerApi, defaultSettings);
+    const presetGlobsGate = new PresetGlobsGate((uri) => documentSettings.isMatchedByPresetGlobs(uri));
     const worktreeWatcher = dd(new WorktreeWatcher(connection, onWorktreeChange));
 
     /**
@@ -173,6 +176,21 @@ export function run(): void {
             documentSettings.isWorkspaceTrusted = isWorkspaceTrusted;
         }
         onConfigChange();
+    }
+
+    /**
+     * A document matched by the `ignorePathPresets` globs is checked only while the user can see it, so one that
+     * just became visible is queued for validation.
+     */
+    function notifyVisibleDocuments(uris: string[]) {
+        catchPromise(validateNewlyVisibleDocuments(uris), 'notifyVisibleDocuments');
+    }
+
+    async function validateNewlyVisibleDocuments(uris: string[]) {
+        for (const uri of await presetGlobsGate.setVisibleUris(uris)) {
+            const doc = documents.get(uri);
+            if (doc) validationRequestStream.next(doc);
+        }
     }
 
     const docValidationController = dd(new DocumentValidationController(documentSettings, documents));
@@ -404,13 +422,13 @@ export function run(): void {
     }
 
     /**
-     * Files matched by the `ignorePathPresets` globs, such as those in nested worktrees, get no work at all:
-     * no settings, no validation, no notifications.
+     * Files matched by the `ignorePathPresets` globs, such as those in nested worktrees, get no work at all while the
+     * user can't see them: no settings, no validation, no notifications.
      * @returns the document, or undefined when it is skipped.
      */
     async function skipPresetMatchedDocument(doc: TextDocument): Promise<TextDocument | undefined> {
         try {
-            if (!(await documentSettings.isMatchedByPresetGlobs(doc.uri))) return doc;
+            if (!(await presetGlobsGate.isSkipped(doc.uri))) return doc;
         } catch (e) {
             logError(`Unable to check the ignorePathPresets globs: ${e}`, doc.uri);
             return doc;

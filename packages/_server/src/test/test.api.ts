@@ -9,6 +9,7 @@ export function createMockServerSideApi() {
         serverNotification: {
             notifyConfigChange: { subscribe: vi.fn() },
             registerConfigurationFile: { subscribe: vi.fn() },
+            notifyVisibleDocuments: { subscribe: vi.fn() },
         },
         serverRequest: {
             getConfigurationForDocument: { subscribe: vi.fn() },
@@ -59,6 +60,7 @@ export function mockHandlers(): ServerSideHandlers {
         serverNotifications: {
             notifyConfigChange: vi.fn(),
             registerConfigurationFile: vi.fn(),
+            notifyVisibleDocuments: vi.fn(),
         },
         serverRequests: {
             getConfigurationForDocument: vi.fn(() => ({
