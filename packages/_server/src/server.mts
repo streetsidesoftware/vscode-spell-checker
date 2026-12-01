@@ -254,7 +254,7 @@ export function run(): void {
                     validationRequestStream
                         .pipe(
                             filter((doc) => uri === doc.uri),
-                            concatMap(skipNestedWorktreeDocument),
+                            concatMap(skipPresetMatchedDocument),
                             filter((doc) => doc !== undefined),
                             tap((doc) => progressNotifier.emitSpellCheckDocumentStep(doc, 'start')),
                             tap((doc) => log(`Request Validate: v${doc.version}`, doc.uri)),
@@ -404,17 +404,18 @@ export function run(): void {
     }
 
     /**
-     * Files in nested worktrees get no work at all: no settings, no validation, no notifications.
+     * Files matched by the `ignorePathPresets` globs, such as those in nested worktrees, get no work at all:
+     * no settings, no validation, no notifications.
      * @returns the document, or undefined when it is skipped.
      */
-    async function skipNestedWorktreeDocument(doc: TextDocument): Promise<TextDocument | undefined> {
+    async function skipPresetMatchedDocument(doc: TextDocument): Promise<TextDocument | undefined> {
         try {
-            if (!(await documentSettings.isInNestedWorktree(doc.uri))) return doc;
+            if (!(await documentSettings.isMatchedByPresetGlobs(doc.uri))) return doc;
         } catch (e) {
-            logError(`Unable to check for a nested worktree: ${e}`, doc.uri);
+            logError(`Unable to check the ignorePathPresets globs: ${e}`, doc.uri);
             return doc;
         }
-        log('Nested worktree, skipping:', doc.uri);
+        log('Matched by ignorePathPresets, skipping:', doc.uri);
         return undefined;
     }
 

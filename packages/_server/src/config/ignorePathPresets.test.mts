@@ -7,7 +7,7 @@ import { URI as Uri } from 'vscode-uri';
 
 import { addWorktree, createRepoWithWorktree } from '../test/gitWorktree.mjs';
 import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { createIgnorePathPresetsMatcher, createNestedWorktreeMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
+import { createIgnorePathPresetsMatcher, createPresetGlobsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
 
 const git = 'ignorePathPresets.git';
 const nestedWorktrees = 'ignorePathPresets.nestedWorktrees';
@@ -80,18 +80,19 @@ describe('createIgnorePathPresetsMatcher', () => {
     test.each`
         file                                | expected
         ${'README.md'}                      | ${false}
-        ${'.git/config'}                    | ${false}
+        ${'.git/config'}                    | ${true}
+        ${'.git/COMMIT_EDITMSG'}            | ${false}
         ${'.claude/worktrees/wt/README.md'} | ${true}
         ${'.claude/worktrees/wt/.git'}      | ${true}
-    `('createNestedWorktreeMatcher $file is $expected', async ({ file, expected }) => {
+    `('createPresetGlobsMatcher $file is $expected', async ({ file, expected }) => {
         const rootUri = Uri.file(repo).toString();
-        const isNested = createNestedWorktreeMatcher(rootUri, await loadIgnorePathPresetGlobs(rootUri));
-        expect(isNested(Uri.file(path.join(repo, file)))).toBe(expected);
+        const isMatched = createPresetGlobsMatcher(rootUri, await loadIgnorePathPresetGlobs(rootUri));
+        expect(isMatched(Uri.file(path.join(repo, file)))).toBe(expected);
     });
 
-    test('createNestedWorktreeMatcher with no worktrees matches nothing', () => {
-        const isNested = createNestedWorktreeMatcher(Uri.file(repo).toString(), []);
-        expect(isNested(Uri.file(path.join(repo, '.claude/worktrees/wt/README.md')))).toBe(false);
+    test('createPresetGlobsMatcher with no globs matches nothing', () => {
+        const isMatched = createPresetGlobsMatcher(Uri.file(repo).toString(), []);
+        expect(isMatched(Uri.file(path.join(repo, '.git/config')))).toBe(false);
     });
 
     test('a worktree created after the globs are loaded is found when they are loaded again', async () => {
