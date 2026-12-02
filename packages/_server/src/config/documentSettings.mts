@@ -46,7 +46,7 @@ import { filterMergeFields } from './cspellConfig/cspellMergeFields.mjs';
 import type { EnabledSchemes } from './cspellConfig/FileTypesAndSchemeSettings.mjs';
 import { configDefaults, type CSpellUserAndExtensionSettings } from './cspellConfig/index.mjs';
 import { canAddWordsToDictionary } from './customDictionaries.mjs';
-import { handleSpecialUri } from './docUriHelper.mjs';
+import { forceToFileUri, handleSpecialUri, schemasWithSpecialHandling } from './docUriHelper.mjs';
 import {
     applyEnabledFileTypes,
     applyEnabledSchemes,
@@ -55,7 +55,7 @@ import {
     isSchemeEnabled,
 } from './extractEnabledFileTypes.mjs';
 import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { createIgnorePathPresetsMatcher, createPresetGlobsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
+import { IgnorePathPresets } from './ignorePathPresets.mjs';
 import {
     filterUrl,
     normalizeWindowsUrl,
@@ -147,10 +147,7 @@ export class DocumentSettings {
     private readonly fetchSettingsForUri = this.createCache((docUri: string | undefined) => this._fetchSettingsForUri(docUri));
     private readonly fetchVSCodeConfiguration = this.createCache((uri?: string) => this._fetchVSCodeConfiguration(uri));
     private readonly fetchRepoRootForDir = this.createCache((dir: Uri) => findRepoRoot(dir));
-    private readonly fetchIgnorePathPresetGlobs = this.createCache((rootUri: string) => loadIgnorePathPresetGlobs(rootUri));
-    private readonly fetchPresetGlobsMatcher = this.createCache(async (rootUri: string) =>
-        createPresetGlobsMatcher(rootUri, await this.fetchIgnorePathPresetGlobs(rootUri)),
-    );
+    private readonly ignorePathPresets = this.clearOnReset(new IgnorePathPresets());
     private readonly pendingUrisToRelease: Map<string, NodeJS.Timeout> = new Map();
     public readonly fetchWorkspaceConfiguration = this.createCache((docUri: DocumentUri) => this._fetchWorkspaceConfiguration(docUri));
     private readonly _folders = this.createLazy(() => this.fetchFolders());
@@ -551,7 +548,7 @@ export class DocumentSettings {
         setIfDefined(includeOptions, 'dot', fileSettings.enableGlobDot);
         const includeGlobMatcher = new GlobMatcher(files, includeOptions);
         const ignorePathPresetsMatcher = canCheckAgainstGlob(Uri.parse(globRootFolder.uri))
-            ? createIgnorePathPresetsMatcher(fileSettings, globRootFolder.uri, await this.fetchIgnorePathPresetGlobs(globRootFolder.uri))
+            ? await this.ignorePathPresets.createMatcher(fileSettings, globRootFolder.uri, searchForUri)
             : matchNoPreset;
 
         const cSpell = vscodeCSpellConfigSettingsForDocument;
@@ -577,16 +574,19 @@ export class DocumentSettings {
     }
 
     /**
-     * Check if any preset's globs match a document, such as a file in a nested git worktree or in a `.git` folder.
-     * It does not depend on the settings, so it is cheap to ask before computing them.
+     * Check if any `ignorePathPresets` preset matches a document's file, whatever the document's settings enable.
+     * It needs no settings, so it is cheap to ask before they are computed.
+     *
+     * The file of a notebook cell is its notebook.
      */
-    async isMatchedByPresetGlobs(uri: string): Promise<boolean> {
+    async isMatchedByAnyPreset(uri: string): Promise<boolean> {
         const docUri = Uri.parse(uri);
-        if (!canCheckAgainstGlob(docUri)) return false;
-        const [folder] = await this.matchingFoldersForUri(uri);
+        const fileUri =
+            docUri.scheme === schemasWithSpecialHandling.vscodeNoteBookCell ? forceToFileUri(docUri, await this.getRootUri()) : docUri;
+        if (!canCheckAgainstGlob(fileUri)) return false;
+        const [folder] = await this.matchingFoldersForUri(fileUri.toString());
         if (!folder || !canCheckAgainstGlob(Uri.parse(folder.uri))) return false;
-        const isMatched = await this.fetchPresetGlobsMatcher(folder.uri);
-        return isMatched(docUri);
+        return this.ignorePathPresets.matchesAnyPreset(folder.uri, fileUri);
     }
 
     /**
@@ -615,6 +615,11 @@ export class DocumentSettings {
         const cache = createAutoLoadCache(loader);
         this.valuesToClearOnReset.push(() => cache.clear());
         return cache;
+    }
+
+    private clearOnReset<T extends { clear(): void }>(value: T): T {
+        this.valuesToClearOnReset.push(() => value.clear());
+        return value;
     }
 
     private createLazy<T>(loader: () => T): LazyValue<T> {
