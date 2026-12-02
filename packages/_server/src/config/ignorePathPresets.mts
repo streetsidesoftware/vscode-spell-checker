@@ -24,7 +24,7 @@ const gitPresetName = 'ignorePathPresets.git';
 /**
  * Load the globs of the presets the settings enable for a folder.
  *
- * The nested worktrees are read from the repository's records, so the result is worth keeping.
+ * It reads the repository's records to find the nested worktrees.
  *
  * @param rootUri - the folder the presets apply to.
  * @param settings - the settings with `ignorePathPresets`. With none, every preset is loaded.
