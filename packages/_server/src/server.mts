@@ -427,6 +427,7 @@ export function run(): void {
      * @returns the document, or `undefined` when it is culled.
      */
     async function cullHiddenDocument(doc: TextDocument): Promise<TextDocument | undefined> {
+        culledDocuments.delete(doc.uri);
         if (visibleDocuments.isVisible(doc.uri)) return doc;
         try {
             if (!(await documentSettings.isMatchedByAnyPreset(doc.uri))) return doc;
