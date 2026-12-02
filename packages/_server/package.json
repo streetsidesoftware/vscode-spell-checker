@@ -28,14 +28,14 @@
     }
   },
   "devDependencies": {
-    "@cspell/cspell-pipe": "^10.6.0",
-    "@cspell/cspell-types": "^10.6.0",
-    "@cspell/url": "^10.6.0",
+    "@cspell/cspell-pipe": "^10.7.0",
+    "@cspell/cspell-types": "^10.7.0",
+    "@cspell/url": "^10.7.0",
     "@internal/common-utils": "file:../__utils",
-    "cspell-gitignore": "^10.6.0",
-    "cspell-glob": "^10.6.0",
-    "cspell-io": "^10.6.0",
-    "cspell-lib": "^10.6.0",
+    "cspell-gitignore": "^10.7.0",
+    "cspell-glob": "^10.7.0",
+    "cspell-io": "^10.7.0",
+    "cspell-lib": "^10.7.0",
     "gensequence": "^8.0.8",
     "json-rpc-api": "file:../json-rpc-api",
     "rxjs": "^7.8.2",
@@ -49,7 +49,7 @@
     "vscode-uri": "^3.2.0"
   },
   "dependencies": {
-    "@cspell/cspell-bundled-dicts": "^10.6.0"
+    "@cspell/cspell-bundled-dicts": "^10.7.0"
   },
   "scripts": {
     "build": "tsdown && npm run build:tsc && npm run build-schema",
