@@ -5226,7 +5226,7 @@
     "ansi-styles": "^7.0.0",
     "build-tools": "file:./tools/build-tools",
     "concurrently": "^10.0.7",
-    "cspell": "^10.6.0",
+    "cspell": "^10.7.0",
     "eslint": "~10.15.0",
     "eslint-plugin-n": "^18.6.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
@@ -5242,8 +5242,8 @@
     "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
-    "@cspell/cspell-bundled-dicts": "^10.6.0",
-    "@cspell/cspell-types": "^10.6.0",
+    "@cspell/cspell-bundled-dicts": "^10.7.0",
+    "@cspell/cspell-types": "^10.7.0",
     "@cspell/dict-cspell-bundle": "^2.0.86",
     "regexp-worker": "^5.0.4"
   },
