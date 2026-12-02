@@ -481,11 +481,31 @@ describe('Validate DocumentSettings', () => {
             ${'.claude/worktrees/wt/README.md'} | ${{ ignorePathPresets: { nestedWorktrees: false } }} | ${true}
             ${'.claude/worktrees/wt/.git'}      | ${{}}                                                | ${true}
             ${'.claude/worktrees/README.md'}    | ${{}}                                                | ${false}
-        `('isMatchedByPresetGlobs $file with $cSpell is $expected', async ({ file, cSpell, expected }) => {
+        `('isMatchedByAnyPreset $file with $cSpell is $expected', async ({ file, cSpell, expected }) => {
             mockGetWorkspaceFolders.mockReturnValue(Promise.resolve([{ uri: Uri.file(repo).toString(), name: 'repo' }]));
             mockGetConfiguration.mockReturnValue(Promise.resolve([cSpell, {}]));
             const docSettings = newDocumentSettings();
-            expect(await docSettings.isMatchedByPresetGlobs(Uri.file(Path.join(repo, file)).toString())).toBe(expected);
+            expect(await docSettings.isMatchedByAnyPreset(Uri.file(Path.join(repo, file)).toString())).toBe(expected);
+        });
+
+        test.each`
+            notebook                               | expected
+            ${'a.ipynb'}                           | ${false}
+            ${'.claude/worktrees/wt/a.ipynb'}      | ${true}
+            ${'.claude/worktrees/wt/docs/b.ipynb'} | ${true}
+        `('isMatchedByAnyPreset matches a notebook cell by its notebook: $notebook is $expected', async ({ notebook, expected }) => {
+            mockGetWorkspaceFolders.mockReturnValue(Promise.resolve([{ uri: Uri.file(repo).toString(), name: 'repo' }]));
+            const docSettings = newDocumentSettings();
+            const cell = Uri.file(Path.join(repo, notebook)).with({ scheme: 'vscode-notebook-cell', fragment: 'cell1' });
+            expect(await docSettings.isMatchedByAnyPreset(cell.toString())).toBe(expected);
+        });
+
+        test('isMatchedByAnyPreset is false for a commit message, even in a nested worktree', async () => {
+            mockGetWorkspaceFolders.mockReturnValue(Promise.resolve([{ uri: Uri.file(repo).toString(), name: 'repo' }]));
+            const docSettings = newDocumentSettings();
+            const rootUri = Uri.file(Path.join(repo, '.claude/worktrees/wt')).toString();
+            const commitMessage = Uri.from({ scheme: 'vscode-scm', path: 'scm0/input', query: `rootUri=${encodeURIComponent(rootUri)}` });
+            expect(await docSettings.isMatchedByAnyPreset(commitMessage.toString())).toBe(false);
         });
 
         test.each`
@@ -495,7 +515,7 @@ describe('Validate DocumentSettings', () => {
             ${() => Uri.file(Path.join(repo, '.claude/worktrees/wt/.git'))}      | ${false}
             ${() => Uri.file(Path.join(repo, '.claude/worktrees/wt/docs/b.md'))} | ${false}
             ${() => Uri.file(Path.join(repo, 'packages/client/c.md'))}           | ${false}
-        `('isMatchedByPresetGlobs with the worktree and a package as workspace folders: $uri is $expected', async ({ uri, expected }) => {
+        `('isMatchedByAnyPreset with the worktree and a package as workspace folders: $uri is $expected', async ({ uri, expected }) => {
             mockGetWorkspaceFolders.mockReturnValue(
                 Promise.resolve([
                     { uri: Uri.file(Path.join(repo, '.claude/worktrees/wt')).toString(), name: 'wt' },
@@ -504,15 +524,15 @@ describe('Validate DocumentSettings', () => {
             );
             const docSettings = newDocumentSettings();
             const docUri = typeof uri === 'function' ? uri().toString() : uri;
-            expect(await docSettings.isMatchedByPresetGlobs(docUri)).toBe(expected);
+            expect(await docSettings.isMatchedByAnyPreset(docUri)).toBe(expected);
         });
 
-        test('isMatchedByPresetGlobs is false outside every workspace folder', async () => {
+        test('isMatchedByAnyPreset is false outside every workspace folder', async () => {
             mockGetWorkspaceFolders.mockReturnValue(
                 Promise.resolve([{ uri: Uri.file(Path.join(repo, 'packages/client')).toString(), name: 'client' }]),
             );
             const docSettings = newDocumentSettings();
-            expect(await docSettings.isMatchedByPresetGlobs(Uri.file(Path.join(repo, '.claude/worktrees/wt/README.md')).toString())).toBe(
+            expect(await docSettings.isMatchedByAnyPreset(Uri.file(Path.join(repo, '.claude/worktrees/wt/README.md')).toString())).toBe(
                 false,
             );
         });

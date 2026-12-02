@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { TabGroup, TextEditor } from 'vscode';
-import { EventEmitter, Uri, window } from 'vscode';
+import { EventEmitter, TabInputText, Uri, window } from 'vscode';
 
 import { syncVisibleDocuments } from './syncVisibleDocuments.mjs';
 
@@ -45,7 +45,7 @@ describe('syncVisibleDocuments', () => {
 });
 
 function setup(visibleEditorUri = editorUri) {
-    mutableTabGroups.all = [{ tabs: [{ input: { uri: tabUri } }] } as unknown as TabGroup];
+    mutableTabGroups.all = [{ tabs: [{ input: new TabInputText(tabUri) }] } as unknown as TabGroup];
     mutableWindow.visibleTextEditors = [{ document: { uri: visibleEditorUri } } as TextEditor];
     const send = vi.fn();
     const serverStarted: EventEmitter<void> = new EventEmitter();

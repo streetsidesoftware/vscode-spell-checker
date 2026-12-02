@@ -6,14 +6,13 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { URI as Uri } from 'vscode-uri';
 
 import { addWorktree, createRepoWithWorktree } from '../test/gitWorktree.mjs';
-import type { IgnorePathPresetsMatcher } from './ignorePathPresets.mjs';
-import { createIgnorePathPresetsMatcher, createPresetGlobsMatcher, loadIgnorePathPresetGlobs } from './ignorePathPresets.mjs';
+import { IgnorePathPresets } from './ignorePathPresets.mjs';
 
 const git = 'ignorePathPresets.git';
 const nestedWorktrees = 'ignorePathPresets.nestedWorktrees';
 const packageTempDir = path.resolve(import.meta.dirname, '../../temp');
 
-describe('createIgnorePathPresetsMatcher', () => {
+describe('IgnorePathPresets', () => {
     let tempDir = '';
     let repo = '';
 
@@ -42,9 +41,8 @@ describe('createIgnorePathPresetsMatcher', () => {
         ${'.claude/worktrees/wt/README.md'}   | ${{ ignorePathPresets: { nestedWorktrees: false } }}             | ${undefined}
         ${'.claude/worktrees/wt/.git'}        | ${{ ignorePathPresets: { nestedWorktrees: false } }}             | ${git}
         ${'.claude/worktrees/wt/.git'}        | ${{ ignorePathPresets: { git: false, nestedWorktrees: false } }} | ${undefined}
-    `('$file with $settings is skipped by $expected', async ({ file, settings, expected }: PresetTest) => {
-        const matcher = await matcherFor(settings, Uri.file(repo).toString());
-        expect(matcher(Uri.file(path.join(repo, file)))?.name).toBe(expected);
+    `('createMatcher: $file with $settings is excluded by $expected', async ({ file, settings, expected }: PresetTest) => {
+        expect((await matchFile(new IgnorePathPresets(), repo, file, settings))?.name).toBe(expected);
     });
 
     test.each`
@@ -52,15 +50,13 @@ describe('createIgnorePathPresetsMatcher', () => {
         ${'README.md'}          | ${undefined}
         ${'.git'}               | ${git}
         ${'../../../README.md'} | ${undefined}
-    `('a root inside the worktree: $file is skipped by $expected', async ({ file, expected }: PresetTest) => {
+    `('createMatcher with a root inside the worktree: $file is excluded by $expected', async ({ file, expected }: PresetTest) => {
         const worktree = path.join(repo, '.claude/worktrees/wt');
-        const matcher = await matcherFor({}, Uri.file(worktree).toString());
-        expect(matcher(Uri.file(path.join(worktree, file)))?.name).toBe(expected);
+        expect((await matchFile(new IgnorePathPresets(), worktree, file, {}))?.name).toBe(expected);
     });
 
-    test('a match names the glob that skips the file', async () => {
-        const matcher = await matcherFor({}, Uri.file(repo).toString());
-        const match = matcher(Uri.file(path.join(repo, '.claude/worktrees/wt/README.md')));
+    test('createMatcher names the glob that excludes the file', async () => {
+        const match = await matchFile(new IgnorePathPresets(), repo, '.claude/worktrees/wt/README.md', {});
         expect(match?.glob).toEqual({ glob: '/**', root: expect.stringContaining('wt') });
     });
 
@@ -71,29 +67,28 @@ describe('createIgnorePathPresetsMatcher', () => {
         ${'.git/COMMIT_EDITMSG'}            | ${false}
         ${'.claude/worktrees/wt/README.md'} | ${true}
         ${'.claude/worktrees/wt/.git'}      | ${true}
-    `('createPresetGlobsMatcher $file is $expected', async ({ file, expected }) => {
+    `('matchesAnyPreset $file is $expected', async ({ file, expected }) => {
+        const presets = new IgnorePathPresets();
+        expect(await presets.matchesAnyPreset(Uri.file(repo).toString(), Uri.file(path.join(repo, file)))).toBe(expected);
+    });
+
+    test('a worktree created after the globs are read is found after clear', async () => {
+        const presets = new IgnorePathPresets();
         const rootUri = Uri.file(repo).toString();
-        const isMatched = createPresetGlobsMatcher(rootUri, await loadIgnorePathPresetGlobs(rootUri));
-        expect(isMatched(Uri.file(path.join(repo, file)))).toBe(expected);
-    });
-
-    test('createPresetGlobsMatcher with no globs matches nothing', () => {
-        const isMatched = createPresetGlobsMatcher(Uri.file(repo).toString(), []);
-        expect(isMatched(Uri.file(path.join(repo, '.git/config')))).toBe(false);
-    });
-
-    test('a worktree created after the globs are loaded is found when they are loaded again', async () => {
         const file = Uri.file(path.join(repo, '.worktrees/late/README.md'));
-        const before = await matcherFor({}, Uri.file(repo).toString());
+
+        expect(await presets.matchesAnyPreset(rootUri, file)).toBe(false);
         await addWorktree(repo, '.worktrees/late');
-        const after = await matcherFor({}, Uri.file(repo).toString());
-        expect(before(file)).toBeUndefined();
-        expect(after(file)?.name).toBe(nestedWorktrees);
+        expect(await presets.matchesAnyPreset(rootUri, file)).toBe(false);
+        presets.clear();
+        expect(await presets.matchesAnyPreset(rootUri, file)).toBe(true);
     });
 });
 
-async function matcherFor(settings: CSpellSettings, rootUri: string): Promise<IgnorePathPresetsMatcher> {
-    return createIgnorePathPresetsMatcher(settings, rootUri, await loadIgnorePathPresetGlobs(rootUri, settings));
+async function matchFile(presets: IgnorePathPresets, root: string, file: string, settings: CSpellSettings) {
+    const uri = Uri.file(path.join(root, file));
+    const matcher = await presets.createMatcher(settings, Uri.file(root).toString(), uri);
+    return matcher(uri);
 }
 
 interface PresetTest {

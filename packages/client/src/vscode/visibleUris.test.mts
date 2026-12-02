@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { TabGroup, TextEditor } from 'vscode';
-import { Uri, window } from 'vscode';
+import {
+    TabInputCustom,
+    TabInputNotebook,
+    TabInputNotebookDiff,
+    TabInputTerminal,
+    TabInputText,
+    TabInputTextDiff,
+    Uri,
+    window,
+} from 'vscode';
 
 import { findVisibleUris } from './visibleUris.mjs';
 
@@ -19,15 +28,18 @@ describe('findVisibleUris', () => {
         expect(findVisibleUris()).toEqual([]);
     });
 
-    test('tabs, the modified side of a diff, and visible editors', () => {
-        const text = Uri.file('/repo/text.md');
-        const original = Uri.file('/repo/original.md');
-        const modified = Uri.file('/repo/modified.md');
-        const editor = Uri.file('/repo/editor.md');
-        setTabInputs([{ uri: text }, { original, modified }], [{ viewType: 'terminal' }]);
-        mutableWindow.visibleTextEditors = [{ document: { uri: editor } } as TextEditor];
+    test('every kind of tab with a document, and visible editors', () => {
+        const uri = (name: string) => Uri.file(`/repo/${name}`);
+        setTabInputs(
+            [new TabInputText(uri('text.md')), new TabInputTextDiff(uri('original.md'), uri('modified.md'))],
+            [new TabInputCustom(uri('image.svg'), 'imagePreview'), new TabInputTerminal()],
+            [new TabInputNotebook(uri('a.ipynb'), 'jupyter'), new TabInputNotebookDiff(uri('b0.ipynb'), uri('b.ipynb'), 'jupyter')],
+        );
+        mutableWindow.visibleTextEditors = [{ document: { uri: uri('editor.md') } } as TextEditor];
 
-        expect(findVisibleUris().map((uri) => uri.toString())).toEqual([text, modified, editor].map((uri) => uri.toString()));
+        expect(findVisibleUris().map((u) => u.toString())).toEqual(
+            ['text.md', 'modified.md', 'image.svg', 'a.ipynb', 'b.ipynb', 'editor.md'].map((name) => uri(name).toString()),
+        );
     });
 });
 
