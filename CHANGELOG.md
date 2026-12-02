@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.11.0](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.10.0...code-spell-checker-v4.11.0) (2026-12-02)
+
+
+### Features
+
+* Skip git's own files and nested git worktrees ([#5639](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5639)) ([b670fd0](https://github.com/streetsidesoftware/vscode-spell-checker/commit/b670fd0cf03d29a47a5c53e068a61dd299e34eb9))
+* Update CSpell from `10.4.1` to `10.5.1` and other dependencies ([80e11ca](https://github.com/streetsidesoftware/vscode-spell-checker/commit/80e11cacfc9f393c0c7f16528a2a7f8149945016))
+* Update CSpell from `10.5.2` to `10.6.0` and other dependencies ([ac89cd8](https://github.com/streetsidesoftware/vscode-spell-checker/commit/ac89cd889a340b551d34761079e664e9f865af35))
+* Update CSpell from `10.6.0` to `10.7.0` and other dependencies ([3e5e1a6](https://github.com/streetsidesoftware/vscode-spell-checker/commit/3e5e1a63bd79643fd4baba72dd212f4a3b65992f))
+
+
+### Updates and Bug Fixes
+
+* Read nested git worktrees once per workspace folder ([#5674](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5674)) ([0adec08](https://github.com/streetsidesoftware/vscode-spell-checker/commit/0adec089f2300b5a5be3ae8c41dfa43d874dfe20))
+* Require VS Code 1.106.0 or newer ([#5665](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5665)) ([52bde63](https://github.com/streetsidesoftware/vscode-spell-checker/commit/52bde63c563892bc20de0fa73d735bc91c6b3234))
+* settings now apply to schemes and file types named like "constructor" ([#5617](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5617)) ([69a6e10](https://github.com/streetsidesoftware/vscode-spell-checker/commit/69a6e108a250de97ae14c8d61ee92fff97ee8788))
+* Skip files in nested git worktrees and .git folders ([#5675](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5675)) ([bc0b904](https://github.com/streetsidesoftware/vscode-spell-checker/commit/bc0b904e888be60ef21b97574462b9c207258135))
+* Update CSpell Dictionary Bundle from `2.0.80` to `2.0.81` and other dependencies ([f399b7f](https://github.com/streetsidesoftware/vscode-spell-checker/commit/f399b7f43ea26544fe3b2f3ef0fe33699b7e0f35))
+* Update CSpell Dictionary Bundle from `2.0.84` to `2.0.86` and other dependencies ([0aead7a](https://github.com/streetsidesoftware/vscode-spell-checker/commit/0aead7a1f2bcf255e83fa0b184a726e2fb38726c))
+* Update CSpell from `10.5.1` to `10.5.2` and other dependencies ([b01c07a](https://github.com/streetsidesoftware/vscode-spell-checker/commit/b01c07a3896735a5726c90751ef8682671058f5b))
+* Update sponsor cards to fit marketplace ([#5596](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5596)) ([0e6b331](https://github.com/streetsidesoftware/vscode-spell-checker/commit/0e6b3315679795b30b611ebf5322f4c5a02f5e66))
+
 ## [4.10.0](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.9.6...code-spell-checker-v4.10.0) (2026-10-14)
 
 
