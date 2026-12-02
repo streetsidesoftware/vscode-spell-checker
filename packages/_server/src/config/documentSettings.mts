@@ -551,7 +551,11 @@ export class DocumentSettings {
         setIfDefined(includeOptions, 'dot', fileSettings.enableGlobDot);
         const includeGlobMatcher = new GlobMatcher(files, includeOptions);
         const ignorePathPresetsMatcher = canCheckAgainstGlob(Uri.parse(globRootFolder.uri))
-            ? createIgnorePathPresetsMatcher(fileSettings, globRootFolder.uri, await this.fetchIgnorePathPresetGlobs(globRootFolder.uri))
+            ? createIgnorePathPresetsMatcher(
+                  fileSettings,
+                  globRootFolder.uri,
+                  await this.loadFilePresetGlobs(fileSettings, globRootFolder.uri, searchForUri),
+              )
             : matchNoPreset;
 
         const cSpell = vscodeCSpellConfigSettingsForDocument;
@@ -564,6 +568,15 @@ export class DocumentSettings {
             ignorePathPresetsMatcher,
         };
         return ext;
+    }
+
+    /**
+     * Load the globs of the presets a file's settings enable.
+     * They are read only for a file the folder's preset globs match, since they can't match any other file.
+     */
+    private async loadFilePresetGlobs(fileSettings: CSpellUserAndExtensionSettings, rootUri: string, docUri: Uri): Promise<GlobDef[]> {
+        const isMatched = await this.fetchPresetGlobsMatcher(rootUri);
+        return isMatched(docUri) ? loadIgnorePathPresetGlobs(rootUri, fileSettings) : [];
     }
 
     private async resolveWorkspacePaths(

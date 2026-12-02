@@ -64,19 +64,6 @@ describe('createIgnorePathPresetsMatcher', () => {
         expect(match?.glob).toEqual({ glob: '/**', root: expect.stringContaining('wt') });
     });
 
-    test('the globs are read once: a disabled preset is filtered out, not read again', async () => {
-        const globs = await loadIgnorePathPresetGlobs(Uri.file(repo).toString());
-        const file = Uri.file(path.join(repo, '.claude/worktrees/wt/README.md'));
-        const enabled = createIgnorePathPresetsMatcher({}, Uri.file(repo).toString(), globs);
-        const disabled = createIgnorePathPresetsMatcher(
-            { ignorePathPresets: { nestedWorktrees: false } },
-            Uri.file(repo).toString(),
-            globs,
-        );
-        expect(enabled(file)?.name).toBe(nestedWorktrees);
-        expect(disabled(file)).toBeUndefined();
-    });
-
     test.each`
         file                                | expected
         ${'README.md'}                      | ${false}
@@ -106,7 +93,7 @@ describe('createIgnorePathPresetsMatcher', () => {
 });
 
 async function matcherFor(settings: CSpellSettings, rootUri: string): Promise<IgnorePathPresetsMatcher> {
-    return createIgnorePathPresetsMatcher(settings, rootUri, await loadIgnorePathPresetGlobs(rootUri));
+    return createIgnorePathPresetsMatcher(settings, rootUri, await loadIgnorePathPresetGlobs(rootUri, settings));
 }
 
 interface PresetTest {

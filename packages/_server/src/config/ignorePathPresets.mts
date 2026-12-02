@@ -18,19 +18,19 @@ export interface IgnorePathPresetMatch {
  */
 export type IgnorePathPresetsMatcher = (uri: Uri) => IgnorePathPresetMatch | undefined;
 
-// cspell-lib names the presets this way in the `source` of the globs it returns.
+// The name cspell-lib gives the git preset, used for the `.git` file it checks by name.
 const gitPresetName = 'ignorePathPresets.git';
-const nestedWorktreesPresetName = 'ignorePathPresets.nestedWorktrees';
 
 /**
- * Load the globs of every preset for a folder, whatever the settings enable.
+ * Load the globs of the presets the settings enable for a folder.
  *
- * The nested worktrees are read from the repository's records, so the result is worth keeping per folder.
+ * The nested worktrees are read from the repository's records, so the result is worth keeping.
  *
  * @param rootUri - the folder the presets apply to.
+ * @param settings - the settings with `ignorePathPresets`. With none, every preset is loaded.
  */
-export function loadIgnorePathPresetGlobs(rootUri: string): Promise<GlobDef[]> {
-    return calcIgnorePathGlobs({}, toDirURL(uriToUrl(rootUri)));
+export function loadIgnorePathPresetGlobs(rootUri: string, settings: CSpellSettings = {}): Promise<GlobDef[]> {
+    return calcIgnorePathGlobs(settings, toDirURL(uriToUrl(rootUri)));
 }
 
 /**
@@ -49,7 +49,7 @@ export function createPresetGlobsMatcher(rootUri: string, presetGlobs: GlobDef[]
  *
  * @param settings - the settings with `ignorePathPresets`.
  * @param rootUri - the folder the presets apply to. Files outside it are never skipped.
- * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
+ * @param presetGlobs - the globs from {@link loadIgnorePathPresetGlobs} for the same settings.
  */
 export function createIgnorePathPresetsMatcher(
     settings: CSpellSettings,
@@ -57,12 +57,7 @@ export function createIgnorePathPresetsMatcher(
     presetGlobs: GlobDef[],
 ): IgnorePathPresetsMatcher {
     const root = toDirURL(uriToUrl(rootUri));
-    const presets = settings.ignorePathPresets;
-    const disabled: Set<string> = new Set();
-    if (presets?.git === false) disabled.add(gitPresetName);
-    if (presets?.nestedWorktrees === false) disabled.add(nestedWorktreesPresetName);
-    const globs = presetGlobs.filter((glob) => !glob.source || !disabled.has(glob.source));
-    const matcher = new GlobMatcher(globs, root.href);
+    const matcher = new GlobMatcher(presetGlobs, root.href);
 
     return (uri) => {
         const match = matcher.matchEx(uriToGlobPath(uri));
