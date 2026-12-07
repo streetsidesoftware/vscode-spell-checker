@@ -248,6 +248,32 @@ describe('Validate configTargetsHelper', () => {
         ]);
     });
 
+    test('calculateConfigTargets keeps the defaults for missing allowWordsToBeAddTo keys', async () => {
+        const wConfig: WorkspaceConfigForDocument = {
+            uri: URI.parse(import.meta.url).toString(),
+            workspaceFile: undefined,
+            workspaceFolder: URI.parse(new URL('.', import.meta.url).toString()).toString(),
+            words: {},
+            ignoreWords: {},
+        };
+        const cfg = mustBeDefined(await searchForConfig(__dirname));
+        const settings: CSpellUserAndExtensionSettings = { ...cfg, allowWordsToBeAddTo: { user: false } };
+        const r = await calculateConfigTargets(settings, wConfig);
+        expect(r).toEqual(
+            expect.arrayContaining([
+                oc({
+                    kind: 'cspell',
+                    name: '_server/cspell.json',
+                }),
+                oc({
+                    kind: 'vscode',
+                    scope: 'workspace',
+                }),
+            ]),
+        );
+        expect(r).not.toEqual(expect.arrayContaining([oc({ kind: 'vscode', scope: 'user' })]));
+    });
+
     test('calculateConfigTargets workspace', async () => {
         const wConfig: WorkspaceConfigForDocument = {
             uri: URI.parse(import.meta.url).toString(),

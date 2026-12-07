@@ -29,7 +29,8 @@ export async function calculateConfigTargets(
         const href = toFileUri(filename).toString();
         return found.has(href);
     }
-    const allowedTargets = settings.allowWordsToBeAddTo || configDefaults.allowWordsToBeAddTo;
+
+    const allowedTargets: ActionAddToTargets = { ...configDefaults.allowWordsToBeAddTo, ...settings.allowWordsToBeAddTo };
     const targets: ConfigTarget[] = [];
     const possibleSources = extractCSpellFileConfigurations(settings).filter((cfg) => !cfg.readonly);
     const sources = configFilesFound
