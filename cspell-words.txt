@@ -24,6 +24,7 @@ dcopy
 dependabot
 devtool
 devtools
+docstrings
 dict
 downlevel
 enablement
