@@ -16,11 +16,6 @@ on:
   #   # Sequence of patterns matched against refs/tags
   #   tags:
   #     - "v*" # Push events to matching v*, i.e. v1.0, v20.15.10
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: true
 
 permissions:
   actions: read
@@ -37,7 +32,7 @@ jobs:
     name: Update Release Notes
     if: github.repository_owner == 'streetsidesoftware'
     env:
-      REF: ${{ inputs.ref || github.ref }}
+      REF: ${{ inputs.ref || github.ref_name }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
