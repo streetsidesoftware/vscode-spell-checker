@@ -1,9 +1,10 @@
-# This is a basic workflow that is manually triggered
-
 name: '🚀 Publish to Marketplace'
 
-# Controls when the action will run. Workflow runs when manually triggered using the UI
-# or API.
+# Publishes the extension to the VS Code Marketplace and Open VSX. The release tag starts it. Run it by hand to retry a
+# publish that failed.
+#
+# The Marketplace's Trusted Publishing policy names this file. Don't rename it or call it from another workflow.
+
 on:
   workflow_dispatch:
     inputs:
@@ -11,18 +12,21 @@ on:
         description: The release TAG to publish. i.e. `v2.3.0`
         required: true
         default: 'v2.3.0'
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: true
-    secrets:
-      OVSX_TOKEN:
-        required: true
-      VSCE_TOKEN:
-        required: true
+  push:
+    tags:
+      - 'code-spell-checker-v*'
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: read
+
+env:
+  REF: ${{ inputs.ref || github.ref_name }}
+
+# Never publish the same tag twice at once.
+concurrency:
+  group: publish-${{ inputs.ref || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   check_version:
     if: github.repository_owner == 'streetsidesoftware'
@@ -37,7 +41,7 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.REF }}
 
       - name: Check Package Version
         id: version
@@ -63,7 +67,7 @@ jobs:
         with:
           text: |
             # Package Info
-            ref: ${{ inputs.ref }}
+            ref: ${{ env.REF }}
             version: `${{ steps.version.outputs.version }}`
             alpha: ${{ contains(steps.version.outputs.version, 'alpha') }}
             validVersion: ${{ steps.version.outputs.validVersion }}
@@ -79,25 +83,28 @@ jobs:
     needs:
       - check_version
     if: ${{ needs.check_version.outputs.validVersion == 'true' }}
+    permissions:
+      contents: read
+      id-token: write # Trusted Publishing to the VS Code Marketplace
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ env.REF }}
 
       - name: Install Node.js
         uses: ./.github/actions/setup-node
 
       - name: Install
         run: |
-          npm install
+          npm ci
           npm run build
 
       - name: Build Extension .vsix
         run: npm run package-extension
       - name: Publish VSCE
         run: >
-          find ./build -name "*.vsix" | xargs npx vsce publish --skip-duplicate -p ${{ secrets.VSCE_TOKEN }} --packagePath
+          find ./build -name "*.vsix" | xargs npx vsce publish --oidc --skip-duplicate --packagePath
           || echo "PUB_FAIL_VSCE=true" >> $GITHUB_ENV
       - name: Check Publish Result VSCE
         if: ${{ env.PUB_FAIL_VSCE }}

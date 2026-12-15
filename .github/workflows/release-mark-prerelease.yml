@@ -14,11 +14,6 @@ on:
   release:
     types:
       - published
-  workflow_call:
-    inputs:
-      ref:
-        type: string
-        required: true
 
 permissions:
   actions: read
@@ -35,7 +30,7 @@ jobs:
     name: Mark Release
     if: github.repository_owner == 'streetsidesoftware'
     env:
-      REF: ${{ inputs.ref || github.ref }}
+      REF: ${{ inputs.ref || github.ref_name }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code

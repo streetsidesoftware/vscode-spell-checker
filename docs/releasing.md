@@ -23,14 +23,18 @@ On every push to `main`, `.github/workflows/release-please.yml` updates a PR tit
 
 ### 2. Merging the release PR publishes
 
-When the release PR merges, `release-please.yml`:
+When the release PR merges, `release-please.yml` creates the GitHub release with its `code-spell-checker-vX.Y.Z` tag. It
+uses the automation app's token for this, because a release or tag made with `GITHUB_TOKEN` doesn't start other
+workflows. It also pushes a second tag, `vX.Y.Z`, which starts nothing.
 
-- creates the GitHub release and pushes the `vX.Y.Z` tag,
-- runs `release-assets.yml`, which builds the `.vsix` and attaches it to the release,
-- runs `release-mark-prerelease.yml`, which marks the GitHub release as a prerelease when prerelease mode is on,
-- runs `release-notes.yml`, which adds a table with the extension, VS Code engine, and CSpell versions to the release
-  notes,
-- runs `manual-publish.yml`, which builds the `.vsix` and publishes it with `vsce` and `ovsx`.
+The `code-spell-checker-vX.Y.Z` tag starts `publish.yml`, which builds the `.vsix` and publishes it with `vsce` and
+`ovsx`.
+
+The GitHub release starts:
+
+- `release-assets.yml`, which builds the `.vsix` and attaches it to the release,
+- `release-mark-prerelease.yml`, which marks the GitHub release as a prerelease when prerelease mode is enabled,
+- `release-notes.yml`, which adds a table with the extension, VS Code engine, and CSpell versions to the release notes.
 
 Publishing is skipped when the version isn't a plain `X.Y.Z`.
 
@@ -66,10 +70,30 @@ The extension does its spell checking with cspell, so a new cspell version or di
 - This is the only kind of dependency update that belongs in the release notes. Other dependency updates are `chore:`
   (Dependabot) or `ci:` (`update-dependencies.yml`).
 
+## Access to the marketplaces
+
+### VS Code Marketplace
+
+`publish.yml` uses [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension),
+so there is no token to renew. The `streetsidesoftware` publisher has a policy on the
+[Marketplace](https://marketplace.visualstudio.com/manage) that trusts this repository's `publish.yml`:
+
+- Repository owner: `streetsidesoftware`
+- Repository: `vscode-spell-checker`
+- Workflow: `publish.yml`
+- Environment: empty
+
+The policy names the workflow file, so `publish.yml` can't be renamed without changing the policy. Don't call it from
+another workflow either: the Marketplace could then see the calling workflow's name instead.
+
+### Open VSX
+
+`publish.yml` uses the `OVSX_TOKEN` secret, an [Open VSX access token](https://open-vsx.org/user-settings/tokens).
+
 ## Publishing by hand
 
-`manual-publish.yml` can also be run from the Actions tab with a release tag, for example `v4.9.3`. It uses the
-`VSCE_TOKEN` and `OVSX_TOKEN` repository secrets. Use it to retry a publish that failed.
+To retry a publish that failed, run `publish.yml` from the Actions tab with the release tag, for example `v4.11.0`. The
+marketplaces skip a version they already have.
 
 ## Fixing a changelog entry after merge
 
