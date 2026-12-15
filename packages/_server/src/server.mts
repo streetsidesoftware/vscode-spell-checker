@@ -69,6 +69,7 @@ import { textToWords } from './utils/index.mjs';
 import { createPrecisionLogger } from './utils/logging.mjs';
 import * as Validator from './validator.mjs';
 import { bindFileSystemProvider } from './vfs/CSpellFileSystemProvider.mjs';
+import { VisibleDocuments } from './VisibleDocuments.mjs';
 
 log('Starting Spell Checker Server');
 
@@ -137,6 +138,7 @@ export function run(): void {
         serverNotifications: {
             notifyConfigChange,
             registerConfigurationFile,
+            notifyVisibleDocuments,
         },
         serverRequests: {
             getConfigurationForDocument: handleGetConfigurationForDocument,
@@ -158,6 +160,9 @@ export function run(): void {
     dd(bindFileSystemProvider(connection, clientServerApi, documents));
 
     const documentSettings = new DocumentSettings(connection, clientServerApi, defaultSettings);
+    const visibleDocuments = new VisibleDocuments();
+    /** The open documents that were culled. Each is queued again when it becomes visible. */
+    const culledDocuments: Set<string> = new Set();
     const worktreeWatcher = dd(new WorktreeWatcher(connection, onWorktreeChange));
 
     /**
@@ -173,6 +178,16 @@ export function run(): void {
             documentSettings.isWorkspaceTrusted = isWorkspaceTrusted;
         }
         onConfigChange();
+    }
+
+    function notifyVisibleDocuments(uris: string[]) {
+        visibleDocuments.update(uris);
+        for (const uri of culledDocuments) {
+            if (!visibleDocuments.isVisible(uri)) continue;
+            culledDocuments.delete(uri);
+            const doc = documents.get(uri);
+            if (doc) validationRequestStream.next(doc);
+        }
     }
 
     const docValidationController = dd(new DocumentValidationController(documentSettings, documents));
@@ -254,7 +269,7 @@ export function run(): void {
                     validationRequestStream
                         .pipe(
                             filter((doc) => uri === doc.uri),
-                            concatMap(skipPresetMatchedDocument),
+                            concatMap(cullHiddenDocument),
                             filter((doc) => doc !== undefined),
                             tap((doc) => progressNotifier.emitSpellCheckDocumentStep(doc, 'start')),
                             tap((doc) => log(`Request Validate: v${doc.version}`, doc.uri)),
@@ -331,6 +346,7 @@ export function run(): void {
             const uri = event.document.uri;
             const sub = validationByDoc.get(uri);
             documentCheckedRangesStore.clear(uri);
+            culledDocuments.delete(uri);
             if (sub) {
                 validationByDoc.delete(uri);
                 sub.unsubscribe();
@@ -404,18 +420,25 @@ export function run(): void {
     }
 
     /**
-     * Files matched by the `ignorePathPresets` globs, such as those in nested worktrees, get no work at all:
-     * no settings, no validation, no notifications.
-     * @returns the document, or undefined when it is skipped.
+     * Tools can open thousands of documents in the background, such as the files of nested worktrees. By default, a
+     * document the user can't see is culled when an `ignorePathPresets` preset matches it: no settings, no
+     * validation, no notifications. Being visible lifts the culling, and the document's settings apply as usual.
+     *
+     * @returns the document, or `undefined` when it is culled.
      */
-    async function skipPresetMatchedDocument(doc: TextDocument): Promise<TextDocument | undefined> {
+    async function cullHiddenDocument(doc: TextDocument): Promise<TextDocument | undefined> {
+        culledDocuments.delete(doc.uri);
+        if (visibleDocuments.isVisible(doc.uri)) return doc;
         try {
-            if (!(await documentSettings.isMatchedByPresetGlobs(doc.uri))) return doc;
+            if (!(await documentSettings.isMatchedByAnyPreset(doc.uri))) return doc;
         } catch (e) {
-            logError(`Unable to check the ignorePathPresets globs: ${e}`, doc.uri);
+            logError(`Unable to check the ignorePathPresets: ${e}`, doc.uri);
             return doc;
         }
-        log('Matched by ignorePathPresets, skipping:', doc.uri);
+        // The document may have become visible while the presets were checked.
+        if (visibleDocuments.isVisible(doc.uri)) return doc;
+        culledDocuments.add(doc.uri);
+        log('Culled, not visible:', doc.uri);
         return undefined;
     }
 

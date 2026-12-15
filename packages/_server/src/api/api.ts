@@ -77,6 +77,12 @@ export interface ServerNotificationsAPI {
      * @returns void
      */
     registerConfigurationFile: (url: string) => void;
+    /**
+     * Tell the server which documents the user can see: every tab and every visible editor.
+     * @param uris - the URIs of all visible documents. They replace the previous list.
+     * @returns void
+     */
+    notifyVisibleDocuments: (uris: string[]) => void;
 }
 
 /**

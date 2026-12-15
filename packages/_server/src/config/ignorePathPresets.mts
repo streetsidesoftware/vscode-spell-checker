@@ -1,4 +1,5 @@
 import type { CSpellSettings, GlobDef } from '@cspell/cspell-types';
+import { createAutoLoadCache } from '@internal/common-utils/autoLoad';
 import type { GlobPatternNormalized } from 'cspell-glob';
 import { GlobMatcher } from 'cspell-glob';
 import { calcIgnorePathGlobs, isIgnoredByPresets } from 'cspell-lib';
@@ -6,62 +7,86 @@ import type { URI as Uri } from 'vscode-uri';
 
 import { toDirURL, uriToGlobPath, uriToUrl } from './urlUtil.mjs';
 
+/**
+ * The reason a preset excludes a file, as shown in the list of what excludes it.
+ */
 export interface IgnorePathPresetMatch {
-    /** The preset that skips the file, such as `ignorePathPresets.git`. */
+    /** The name shown as the reason, such as `ignorePathPresets.git`. */
     name: string | undefined;
     glob: GlobDef;
 }
 
 /**
- * Find the enabled `ignorePathPresets` that skips a file.
- * @returns the match, or `undefined` when no preset skips the file.
+ * Find the enabled preset that excludes a file.
+ * @returns the match, or `undefined` when no enabled preset excludes the file.
  */
 export type IgnorePathPresetsMatcher = (uri: Uri) => IgnorePathPresetMatch | undefined;
 
-// cspell-lib names the presets this way in the `source` of the globs it returns.
+/**
+ * The name shown when a worktree's or a submodule's `.git` file is excluded. cspell-lib has no glob for that file,
+ * so this name stands in for the `source` it gives its git globs.
+ */
 const gitPresetName = 'ignorePathPresets.git';
-const nestedWorktreesPresetName = 'ignorePathPresets.nestedWorktrees';
 
 /**
- * Load the globs of every preset for a folder, whatever the settings enable.
+ * The `ignorePathPresets` of the workspace folders.
  *
- * The nested worktrees are read from the repository's records, so the result is worth keeping per folder.
- *
- * @param rootUri - the folder the presets apply to.
+ * Finding a folder's nested worktrees reads its repository's records, so each folder's globs are read once and kept
+ * until {@link clear}.
  */
-export function loadIgnorePathPresetGlobs(rootUri: string): Promise<GlobDef[]> {
-    return calcIgnorePathGlobs({}, toDirURL(uriToUrl(rootUri)));
+export class IgnorePathPresets {
+    readonly #matchers = createAutoLoadCache(async (rootUri: string) => createAnyPresetMatcher(rootUri, await loadGlobs(rootUri)));
+
+    /**
+     * Check if any preset matches a file, whatever its settings enable. It needs no settings, so it is cheap to ask
+     * before they are computed.
+     *
+     * It doesn't match a worktree's or a submodule's `.git` file, which has no glob.
+     *
+     * @param rootUri - the folder the presets apply to.
+     * @param uri - the file.
+     */
+    async matchesAnyPreset(rootUri: string, uri: Uri): Promise<boolean> {
+        const matches = await this.#matchers(rootUri);
+        return matches(uri);
+    }
+
+    /**
+     * Create a matcher for the presets a file's settings enable.
+     *
+     * The settings' globs are read only for a file that some preset matches. They can't match any other file.
+     *
+     * @param settings - the file's settings.
+     * @param rootUri - the folder the presets apply to. Files outside it are never excluded.
+     * @param uri - the file.
+     */
+    async createMatcher(settings: CSpellSettings, rootUri: string, uri: Uri): Promise<IgnorePathPresetsMatcher> {
+        const globs = (await this.matchesAnyPreset(rootUri, uri)) ? await loadGlobs(rootUri, settings) : [];
+        return createIgnorePathPresetsMatcher(settings, rootUri, globs);
+    }
+
+    clear(): void {
+        this.#matchers.clear();
+    }
 }
 
 /**
- * Create a check for files matched by any preset's globs, whatever the settings enable.
- *
- * @param rootUri - the folder the presets apply to.
- * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
+ * @param settings - the settings with `ignorePathPresets`. Without settings, every preset is enabled.
  */
-export function createPresetGlobsMatcher(rootUri: string, presetGlobs: GlobDef[]): (uri: Uri) => boolean {
-    const matcher = new GlobMatcher(presetGlobs, toDirURL(uriToUrl(rootUri)).href);
+function loadGlobs(rootUri: string, settings: CSpellSettings = {}): Promise<GlobDef[]> {
+    return calcIgnorePathGlobs(settings, toDirURL(uriToUrl(rootUri)));
+}
+
+function createAnyPresetMatcher(rootUri: string, globs: GlobDef[]): (uri: Uri) => boolean {
+    const matcher = new GlobMatcher(globs, toDirURL(uriToUrl(rootUri)).href);
     return (uri) => matcher.match(uriToGlobPath(uri));
 }
 
 /**
- * Create a matcher for the enabled `ignorePathPresets`.
- *
- * @param settings - the settings with `ignorePathPresets`.
- * @param rootUri - the folder the presets apply to. Files outside it are never skipped.
- * @param presetGlobs - the folder's globs from {@link loadIgnorePathPresetGlobs}.
+ * @param globs - the globs the same settings enable.
  */
-export function createIgnorePathPresetsMatcher(
-    settings: CSpellSettings,
-    rootUri: string,
-    presetGlobs: GlobDef[],
-): IgnorePathPresetsMatcher {
+function createIgnorePathPresetsMatcher(settings: CSpellSettings, rootUri: string, globs: GlobDef[]): IgnorePathPresetsMatcher {
     const root = toDirURL(uriToUrl(rootUri));
-    const presets = settings.ignorePathPresets;
-    const disabled: Set<string> = new Set();
-    if (presets?.git === false) disabled.add(gitPresetName);
-    if (presets?.nestedWorktrees === false) disabled.add(nestedWorktreesPresetName);
-    const globs = presetGlobs.filter((glob) => !glob.source || !disabled.has(glob.source));
     const matcher = new GlobMatcher(globs, root.href);
 
     return (uri) => {
@@ -70,7 +95,6 @@ export function createIgnorePathPresetsMatcher(
             const pattern = match.pattern as GlobPatternNormalized;
             return { name: pattern.source, glob: { glob: pattern.rawGlob, root: pattern.rawRoot } };
         }
-        // The globs leave out the `.git` file of a worktree or a submodule; cspell-lib checks it by name.
         if (isIgnoredByPresets(uriToUrl(uri), root, settings)) {
             return { name: gitPresetName, glob: { glob: '.git', root: root.href } };
         }

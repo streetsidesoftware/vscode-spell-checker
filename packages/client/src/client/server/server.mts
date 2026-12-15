@@ -55,6 +55,7 @@ interface ServerSide {
     isSpellCheckEnabled: ClientSideApi['serverRequest']['isSpellCheckEnabled'];
     notifyConfigChange: ClientSideApi['serverNotification']['notifyConfigChange'];
     registerConfigurationFile: ClientSideApi['serverNotification']['registerConfigurationFile'];
+    notifyVisibleDocuments: ClientSideApi['serverNotification']['notifyVisibleDocuments'];
     spellingSuggestions: ClientSideApi['serverRequest']['spellingSuggestions'];
     traceWord: ClientSideApi['serverRequest']['traceWord'];
     checkDocument: ClientSideApi['serverRequest']['checkDocument'];
@@ -93,6 +94,7 @@ export function createServerApi(client: MessageConnection): ServerApi {
         serverNotifications: {
             notifyConfigChange: true,
             registerConfigurationFile: true,
+            notifyVisibleDocuments: true,
         },
         clientNotifications: {
             onSpellCheckDocument: true,
@@ -119,6 +121,7 @@ export function createServerApi(client: MessageConnection): ServerApi {
         spellingSuggestions: log2Sfn(serverRequest.spellingSuggestions, 'spellingSuggestions'),
         notifyConfigChange: log2Sfn(serverNotification.notifyConfigChange, 'notifyConfigChange'),
         registerConfigurationFile: log2Sfn(serverNotification.registerConfigurationFile, 'registerConfigurationFile'),
+        notifyVisibleDocuments: log2Sfn(serverNotification.notifyVisibleDocuments, 'notifyVisibleDocuments'),
         traceWord: log2Sfn(serverRequest.traceWord, 'traceWord'),
         checkDocument: log2Sfn(serverRequest.checkDocument, 'checkDocument'),
         onSpellCheckDocument: (fn) => clientNotification.onSpellCheckDocument.subscribe(log2Cfn(fn, 'onSpellCheckDocument')),

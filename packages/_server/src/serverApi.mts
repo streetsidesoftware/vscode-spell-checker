@@ -21,6 +21,7 @@ export function createServerApi(connection: MessageConnection, handlers: Partial
         serverNotifications: {
             notifyConfigChange: true,
             registerConfigurationFile: true,
+            notifyVisibleDocuments: true,
             ...handlers.serverNotifications,
         },
         clientRequests: {

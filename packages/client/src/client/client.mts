@@ -23,6 +23,7 @@ import type { CodeActionParams, ForkOptions, LanguageClientOptions, ServerOption
 import {
     CodeActionContext as VSCodeLangClientCodeActionContext,
     LanguageClient,
+    State,
     TextDocumentIdentifier as VSCodeLangClientTextDocumentIdentifier,
     TransportKind as VSCodeLangClientTransportKind,
 } from 'vscode-languageclient/node';
@@ -49,6 +50,7 @@ import type {
     WorkspaceConfigForDocumentResponse,
 } from './server/index.mjs';
 import { createServerApi, requestCodeAction } from './server/index.mjs';
+import { syncVisibleDocuments } from './syncVisibleDocuments.mjs';
 
 export type { GetConfigurationForDocumentResult } from './server/index.mjs';
 
@@ -148,6 +150,16 @@ export class CSpellClient implements Disposable {
         this.serverApi = createServerApi(this.client);
         context.subscriptions.push(this.serverApi);
         this.serverApi.notifyConfigChange(workspace.isTrusted);
+        this.registerDisposable(
+            syncVisibleDocuments(
+                (uris) =>
+                    silenceErrors(
+                        this.whenReady(() => this.serverApi.notifyVisibleDocuments(uris)),
+                        'notifyVisibleDocuments',
+                    ),
+                (listener) => this.client.onDidChangeState((e) => e.newState === State.Running && listener()),
+            ),
+        );
         this.initWhenReady();
     }
 
