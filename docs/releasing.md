@@ -74,7 +74,7 @@ The extension does its spell checking with cspell, so a new cspell version or di
 
 ### VS Code Marketplace
 
-`publish.yml` uses [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension),
+The publish workflow, `publish.yml`, uses [Trusted Publishing](https://code.visualstudio.com/api/working-with-extensions/publishing-extension),
 so there is no token to renew. The `streetsidesoftware` publisher has a policy on the
 [Marketplace](https://marketplace.visualstudio.com/manage) that trusts this repository's `publish.yml`:
 
@@ -88,12 +88,12 @@ another workflow either: the Marketplace could then see the calling workflow's n
 
 ### Open VSX
 
-`publish.yml` uses the `OVSX_TOKEN` secret, an [Open VSX access token](https://open-vsx.org/user-settings/tokens).
+The same workflow uses the `OVSX_TOKEN` secret, an [Open VSX access token](https://open-vsx.org/user-settings/tokens).
 
 ## Publishing by hand
 
-To retry a publish that failed, run `publish.yml` from the Actions tab with the release tag, for example `v4.11.0`. The
-marketplaces skip a version they already have.
+To retry a publish that failed, run `publish.yml` from the Actions tab with the release tag, for example
+`code-spell-checker-v4.11.0`. The marketplaces skip a version they already have.
 
 ## Fixing a changelog entry after merge
 

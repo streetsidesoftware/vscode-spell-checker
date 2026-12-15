@@ -9,9 +9,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: The release TAG to publish. i.e. `v2.3.0`
+        description: The release tag to publish, such as `code-spell-checker-v4.11.0`
         required: true
-        default: 'v2.3.0'
   push:
     tags:
       - 'code-spell-checker-v*'
@@ -31,8 +30,6 @@ jobs:
   check_version:
     if: github.repository_owner == 'streetsidesoftware'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       alpha: ${{ steps.version.outputs.alpha }}
