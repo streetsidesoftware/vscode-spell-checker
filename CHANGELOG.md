@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.11.1](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.11.0...code-spell-checker-v4.11.1) (2026-12-15)
+
+
+### Updates and Bug Fixes
+
+* Update CSpell Dictionary Bundle from `2.0.86` to `2.0.93` and other dependencies ([5ba2057](https://github.com/streetsidesoftware/vscode-spell-checker/commit/5ba2057f39dfa71272431d1c5e2563db3290e85b))
+
 ## [4.11.0](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.10.0...code-spell-checker-v4.11.0) (2026-12-15)
 
 
