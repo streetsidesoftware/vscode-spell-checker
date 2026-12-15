@@ -3,7 +3,7 @@ name: '🚀 Publish to Marketplace'
 # Publishes the extension to the VS Code Marketplace and Open VSX. The release tag starts it. Run it by hand to retry a
 # publish that failed.
 #
-# The Marketplace's Trusted Publishing policy names this file. Don't rename it or call it from another workflow.
+# Both stores trust this file by name for Trusted Publishing. Don't rename it or call it from another workflow.
 
 on:
   workflow_dispatch:
@@ -82,7 +82,7 @@ jobs:
     if: ${{ needs.check_version.outputs.validVersion == 'true' }}
     permissions:
       contents: read
-      id-token: write # Trusted Publishing to the VS Code Marketplace
+      id-token: write # Trusted Publishing to both stores
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -108,7 +108,7 @@ jobs:
         run: echo "::error title=VSCE::Failed to Publish to VS Code Marketplace."
       - name: Publish OVSX
         run: >
-          find ./build -name "*.vsix" | xargs npx ovsx publish --skip-duplicate -p ${{ secrets.OVSX_TOKEN }}
+          find ./build -name "*.vsix" | xargs npx ovsx publish --skip-duplicate --trusted-publishing
           || echo "PUB_FAIL_OVSX=true" >> $GITHUB_ENV
       - name: Check Publish Result OVSX
         if: ${{ env.PUB_FAIL_OVSX }}
