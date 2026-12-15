@@ -5230,7 +5230,7 @@
     "eslint": "~10.17.0",
     "eslint-plugin-n": "^18.6.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "inject-markdown": "^6.3.0",
+    "inject-markdown": "^6.4.0",
     "jest-mock-vscode": "^4.14.0",
     "ovsx": "^1.5.0",
     "patch-package": "^8.0.1",
@@ -5244,7 +5244,7 @@
   "dependencies": {
     "@cspell/cspell-bundled-dicts": "^10.7.0",
     "@cspell/cspell-types": "^10.7.0",
-    "@cspell/dict-cspell-bundle": "^2.0.86",
+    "@cspell/dict-cspell-bundle": "^2.0.93",
     "regexp-worker": "^5.0.4"
   },
   "overrides": {
