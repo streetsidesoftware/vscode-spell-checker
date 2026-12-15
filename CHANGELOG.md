@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.11.2](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.11.1...code-spell-checker-v4.11.2) (2026-12-15)
+
+
+### Updates and Bug Fixes
+
+* Publish to Open VSX with Trusted Publishing ([#5703](https://github.com/streetsidesoftware/vscode-spell-checker/issues/5703)) ([945d65c](https://github.com/streetsidesoftware/vscode-spell-checker/commit/945d65cda31710a70b7d1e7ce79237efd7c48bcd))
+
 ## [4.11.1](https://github.com/streetsidesoftware/vscode-spell-checker/compare/code-spell-checker-v4.11.0...code-spell-checker-v4.11.1) (2026-12-15)
 
 
