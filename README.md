@@ -17,6 +17,21 @@ a squiggly underline.
 
 ![Example](https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/main/images/example.gif)
 
+### Navigate spelling issues on changed lines
+
+To review just your edits, add this entry to `keybindings.json` and choose an available shortcut:
+
+```json
+{
+    "key": "ctrl+alt+f8",
+    "command": "cSpell.goToNextSpellingIssue",
+    "args": { "changedLinesOnly": true },
+    "when": "editorTextFocus"
+}
+```
+
+The same argument works for the previous issue and both `AndSuggest` commands. It uses the built-in Git extension to compare the saved, tracked file against HEAD, including staged edits. It leaves other spelling diagnostics visible.
+
 ## Suggestions
 
 ![Example](https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/main/images/suggestions.gif)
