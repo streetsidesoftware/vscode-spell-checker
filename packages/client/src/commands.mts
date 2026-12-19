@@ -13,6 +13,7 @@ import {
     fnWTarget,
 } from './addWords.mjs';
 import { actionAutoFixSpellingIssues, handleApplyLsTextEdits, handleFixSpellingIssue } from './applyCorrections.mjs';
+import { getChangedLines } from './changedLines.mjs';
 import type { ClientSideCommandHandlerApi } from './client/index.mjs';
 import { actionSuggestSpellingCorrections } from './codeActions/actionSuggestSpellingCorrections.mjs';
 import { extensionSettings } from './constants.js';
@@ -129,10 +130,10 @@ const _commandHandlers = {
 
     'cSpell.suggestSpellingCorrections': actionSuggestSpellingCorrections,
 
-    'cSpell.goToNextSpellingIssue': (): Promise<void> => actionJumpToSpellingError('next', false),
-    'cSpell.goToPreviousSpellingIssue': (): Promise<void> => actionJumpToSpellingError('previous', false),
-    'cSpell.goToNextSpellingIssueAndSuggest': (): Promise<void> => actionJumpToSpellingError('next', true),
-    'cSpell.goToPreviousSpellingIssueAndSuggest': (): Promise<void> => actionJumpToSpellingError('previous', true),
+    'cSpell.goToNextSpellingIssue': (args?: JumpOptions): Promise<void> => actionJumpToSpellingError('next', false, args),
+    'cSpell.goToPreviousSpellingIssue': (args?: JumpOptions): Promise<void> => actionJumpToSpellingError('previous', false, args),
+    'cSpell.goToNextSpellingIssueAndSuggest': (args?: JumpOptions): Promise<void> => actionJumpToSpellingError('next', true, args),
+    'cSpell.goToPreviousSpellingIssueAndSuggest': (args?: JumpOptions): Promise<void> => actionJumpToSpellingError('previous', true, args),
 
     'cSpell.enableForGlobal': async (): Promise<void> => setEnableSpellChecking(await tsFCfg(ConfigurationTarget.Global), true),
     'cSpell.disableForGlobal': async (): Promise<void> => setEnableSpellChecking(await tsFCfg(ConfigurationTarget.Global), false),
@@ -431,12 +432,29 @@ function previousDiags(diags: Diagnostic[], selection: Selection): Diagnostic | 
     return [diags[diags.length - 1]].concat(diags.filter((d) => d.range?.end.isBefore(selection.start))).pop();
 }
 
-async function actionJumpToSpellingError(which: 'next' | 'previous', suggest: boolean) {
+interface JumpOptions {
+    changedLinesOnly?: boolean;
+}
+
+async function actionJumpToSpellingError(which: 'next' | 'previous', suggest: boolean, args?: JumpOptions) {
     const editor = window.activeTextEditor;
     if (!editor) return;
     const document = editor.document;
     const selection = editor.selection;
-    const diags = document ? getCSpellDiags(document.uri) : undefined;
+    let diags = document ? getCSpellDiags(document.uri) : undefined;
+    if (args?.changedLinesOnly && diags?.length) {
+        const version = document.version;
+        const lines = await getChangedLines(document);
+        if (document.version !== version || editor !== window.activeTextEditor) return;
+        if (!lines)
+            return pVoid(
+                window.showInformationMessage('No Git comparison available. Save the file and check that Git tracks it.'),
+                'actionJumpToSpellingError',
+            );
+        diags = diags.filter((d) => lines.has(d.range.start.line));
+        if (!diags.length)
+            return pVoid(window.showInformationMessage('No spelling issues found on changed lines.'), 'actionJumpToSpellingError');
+    }
 
     const matchingDiags = diags ? (which === 'next' ? nextDiags(diags, selection) : previousDiags(diags, selection)) : undefined;
     const range = matchingDiags?.range;

@@ -5245,6 +5245,7 @@
     "@cspell/cspell-bundled-dicts": "^10.7.0",
     "@cspell/cspell-types": "^10.7.0",
     "@cspell/dict-cspell-bundle": "^2.0.93",
+    "@mattbusel/throng-review": "https://github.com/Mattbusel/throng/releases/download/review-npm-v0.2.0/mattbusel-throng-review-0.2.0.tgz",
     "regexp-worker": "^5.0.4"
   },
   "overrides": {
