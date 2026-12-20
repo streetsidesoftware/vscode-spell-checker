@@ -35,12 +35,12 @@ After positioning the cursor in the word, any of the following should display th
 
 - Click on the 💡 (lightbulb) in the left hand margin.
 - [`Quick Fix`](https://code.visualstudio.com/docs/getstarted/keybindings#_rich-languages-editing) Editor action command:
-    - Mac: `⌘`+`.` or `Cmd`+`.`
-    - PC: `Ctrl`+`.`
+    - Mac: <kbd>⌘</kbd>+<kbd>.</kbd> or <kbd>Cmd</kbd>+<kbd>.</kbd>
+    - PC: <kbd>Ctrl</kbd>+<kbd>.</kbd>
 
 ## Install
 
-Open up VS Code and hit `F1` and type `ext` select install and type `code-spell-checker` hit enter and reload window to enable.
+Open VS Code, press <kbd>F1</kbd>, type `ext`, and select install. Then type `code-spell-checker`, press <kbd>Enter</kbd>, and reload the window to enable it.
 
 ## Supported Languages
 
@@ -440,11 +440,11 @@ Order of precedence:
 
 ### Adding words to the Workspace Dictionary
 
-You have the option to add you own words to the workspace dictionary. The easiest, is to put your cursor
-on the word you wish to add, when you lightbulb shows up, hit `Ctrl+.` (windows) / `Cmd+.` (Mac). You will get a list
+You can add your own words to the workspace dictionary. The easiest way is to put your cursor
+on the word you wish to add. When the lightbulb shows up, press <kbd>Ctrl</kbd>+<kbd>.</kbd> (Windows) / <kbd>Cmd</kbd>+<kbd>.</kbd> (Mac). You will get a list
 of suggestions and the option to add the word.
 
-You can also type in a word you want to add to the dictionary: `F1` `add word` -- select `Add Word to Dictionary` and type in the word you wish to add.
+You can also type in a word to add to the dictionary: press <kbd>F1</kbd>, type `add word`, select `Add Word to Dictionary`, and type in the word you wish to add.
 
 ### cspell.json
 

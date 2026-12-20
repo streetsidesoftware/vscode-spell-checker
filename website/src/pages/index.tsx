@@ -59,7 +59,7 @@ const DOORS: Door[] = [
         points: [
             <>Install and verify operation</>,
             <>
-                Fix a word with <code>Ctrl</code> <code>.</code>
+                Fix a word with <kbd>Ctrl</kbd>+<kbd>.</kbd>
             </>,
             <>Add project-specific terminology</>,
         ],

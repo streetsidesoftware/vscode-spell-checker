@@ -13,10 +13,10 @@ are typically added to a dictionary rather than corrected.
 ## Add a single word
 
 1. Place the cursor within the underlined word.
-2. Open **Quick Fix**: `Cmd`+`.` (macOS) or `Ctrl`+`.` (Windows, Linux).
+2. Open **Quick Fix**: <kbd>Cmd</kbd>+<kbd>.</kbd> (macOS) or <kbd>Ctrl</kbd>+<kbd>.</kbd> (Windows, Linux).
 3. Choose one of the **Add: "word" to …** entries.
 
-Alternatively, use `F1` and the **Add Word to Dictionary** command.
+Alternatively, use <kbd>F1</kbd> and the **Add Word to Dictionary** command.
 
 ## Where words are stored
 

@@ -21,7 +21,7 @@ If your file is not underlined and its type is absent from that list, that is th
 
 ## Enable using the `cSpell.enableCurrentFileType` command
 
-1. `F1` `Enable Spell Checking File Type`
+1. <kbd>F1</kbd> `Enable Spell Checking File Type`
    ![Enable Spell Checking File Type](/img/image-enable-spell-checking.png)
 2. Choose where to save the setting.
 
@@ -52,7 +52,7 @@ repository, or applied across a team.
 
 The keys are VS Code language identifiers, not file extensions — `plaintext` rather than `txt`,
 `typescriptreact` rather than `tsx`. To find the identifier for the file in front of you, run
-**Change Language Mode** from `F1`; the identifier is shown beside each entry. A key of `*` is a
+**Change Language Mode** from <kbd>F1</kbd>; the identifier is shown beside each entry. A key of `*` is a
 wildcard that enables all file types, so `{ "*": true, "json": false }` checks everything except
 JSON.
 

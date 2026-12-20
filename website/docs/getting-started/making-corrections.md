@@ -11,8 +11,8 @@ Place the cursor within an underlined word. Any of the following opens the list 
 
 - Select the 💡 (lightbulb) in the left-hand margin.
 - Use the **Quick Fix** editor action:
-    - macOS: `Cmd`+`.`
-    - Windows, Linux: `Ctrl`+`.`
+    - macOS: <kbd>Cmd</kbd>+<kbd>.</kbd>
+    - Windows, Linux: <kbd>Ctrl</kbd>+<kbd>.</kbd>
 
 ![Suggestions](https://raw.githubusercontent.com/streetsidesoftware/vscode-spell-checker/main/images/suggestions.gif)
 

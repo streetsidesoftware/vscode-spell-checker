@@ -9,7 +9,7 @@ description: 'Install the VS Code Spell Checker and confirm that it is running.'
 
 ## From the Extensions view
 
-1. Open the Extensions view: `Ctrl`+`Shift`+`X` (Windows, Linux) or `Cmd`+`Shift`+`X` (macOS).
+1. Open the Extensions view: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (Windows, Linux) or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd> (macOS).
 2. Search for **code-spell-checker**.
 3. Select **Code Spell Checker** by Street Side Software and choose **Install**.
 
