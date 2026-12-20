@@ -14,7 +14,7 @@ To run a command, use the following:
 | OS.     | Command |
 | ------- | ------- |
 | All OS  | <kbd>F1</kbd> `<command>` |
-| MacOS   | <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>P</kbd> `<command>` |
+| MacOS   | <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> `<command>` |
 | Windows | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> `<command>` |
 
 ## Commands

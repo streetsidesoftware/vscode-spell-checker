@@ -40,7 +40,7 @@ After positioning the cursor in the word, any of the following should display th
 
 ## Install
 
-Open up VS Code and hit <kbd>F1</kbd> and type `ext` select install and type `code-spell-checker` hit <kbd>Enter</kbd> and reload window to enable.
+Open VS Code, press <kbd>F1</kbd>, type `ext`, and select install. Then type `code-spell-checker`, press <kbd>Enter</kbd>, and reload the window to enable it.
 
 ## Supported Languages
 
@@ -440,11 +440,11 @@ Order of precedence:
 
 ### Adding words to the Workspace Dictionary
 
-You have the option to add you own words to the workspace dictionary. The easiest, is to put your cursor
-on the word you wish to add, when you lightbulb shows up, hit <kbd>Ctrl</kbd>+<kbd>.</kbd> (windows) / <kbd>Cmd</kbd>+<kbd>.</kbd> (Mac). You will get a list
+You can add your own words to the workspace dictionary. The easiest way is to put your cursor
+on the word you wish to add. When the lightbulb shows up, press <kbd>Ctrl</kbd>+<kbd>.</kbd> (Windows) / <kbd>Cmd</kbd>+<kbd>.</kbd> (Mac). You will get a list
 of suggestions and the option to add the word.
 
-You can also type in a word you want to add to the dictionary: <kbd>F1</kbd> `add word` -- select `Add Word to Dictionary` and type in the word you wish to add.
+You can also type in a word to add to the dictionary: press <kbd>F1</kbd>, type `add word`, select `Add Word to Dictionary`, and type in the word you wish to add.
 
 ### cspell.json
 
