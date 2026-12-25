@@ -5234,12 +5234,12 @@
     "jest-mock-vscode": "^4.14.0",
     "ovsx": "^1.5.0",
     "patch-package": "^8.0.1",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
     "shx": "^0.4.0",
-    "tsdown": "^0.23.10",
+    "tsdown": "^0.23.11",
     "typescript": "~5.9.3",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.77.0"
   },
   "dependencies": {
     "@cspell/cspell-bundled-dicts": "^10.7.0",
